@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if selected_category %}
+            {{ selected_category.nama_kategori }}
+        {% else %}
+            Semua Produk
+        {% endif %}
+        | LittleJoy
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/store.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/catalog.css') }}"
+    >
+</head>
+
+<body class="catalog-page">
+
+    <header class="catalog-header">
+        <div class="catalog-container catalog-header-inner">
+
+            <a href="{{ url_for('store.home') }}" class="catalog-brand">
+                LittleJoy
+            </a>
+
+            <form
+                class="catalog-search"
+                method="GET"
+                action="{{ url_for('store.catalog') }}"
+            >
+                {% if selected_category %}
+                    <input
+                        type="hidden"
+                        name="kategori"
+                        value="{{ selected_category.slug_kategori }}"
+                    >
+                {% endif %}
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Cari kebutuhan si kecil..."
+                    aria-label="Cari produk"
+                >
+
+                <button type="submit">Cari</button>
+            </form>
+
+            <a
+                class="catalog-home-link"
+                href="{{ url_for('store.home') }}"
+            >
+                Beranda
+            </a>
+
+        </div>
+    </header>
+
+    <main class="catalog-container">
+
+        <nav class="catalog-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ url_for('store.home') }}">Beranda</a>
+            <span>/</span>
+
+            {% if selected_category %}
+                <a href="{{ url_for('store.catalog') }}">
+                    Semua Produk
+                </a>
+                <span>/</span>
+                <span>{{ selected_category.nama_kategori }}</span>
+            {% else %}
+                <span>Semua Produk</span>
+            {% endif %}
+        </nav>
+
+        <section class="catalog-intro">
+            <p class="catalog-eyebrow">LITTLEJOY COLLECTION</p>
+
+            <h1>
+                {% if selected_category %}
+                    {{ selected_category.nama_kategori }}
+                {% else %}
+                    Semua Produk
+                {% endif %}
+            </h1>
+
+            <p>
+                Temukan kebutuhan si kecil untuk menemani
+                setiap momen tumbuh kembangnya.
+            </p>
+        </section>
+
+        <section class="catalog-layout">
+
+            <aside class="catalog-sidebar">
+                <h2>Kategori Produk</h2>
+
+                <a
+                    class="catalog-category-link
+                    {% if not selected_category %}active{% endif %}"
+                    href="{{ url_for(
+                        'store.catalog',
+                        q=search,
+                        sort=sort
+                    ) }}"
+                >
+                    Semua Produk
+                </a>
+
+                {% for category in categories %}
+                    {% if category.slug_kategori %}
+                        <a
+                            class="catalog-category-link
+                            {% if selected_category and
+                                selected_category.id_kategori ==
+                                category.id_kategori %}
+                                active
+                            {% endif %}"
+                            href="{{ url_for(
+                                'store.catalog',
+                                kategori=category.slug_kategori,
+                                q=search,
+                                sort=sort
+                            ) }}"
+                        >
+                            {{ category.nama_kategori }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </aside>
+
+            <div class="catalog-results">
+
+                <div class="catalog-toolbar">
+                    <p>
+                        Menampilkan
+                        <strong>{{ total }}</strong>
+                        produk
+                    </p>
+
+                    <form
+                        method="GET"
+                        action="{{ url_for('store.catalog') }}"
+                        class="catalog-sort-form"
+                    >
+                        {% if search %}
+                            <input
+                                type="hidden"
+                                name="q"
+                                value="{{ search }}"
+                            >
+                        {% endif %}
+
+                        {% if selected_category %}
+                            <input
+                                type="hidden"
+                                name="kategori"
+                                value="{{ selected_category.slug_kategori }}"
+                            >
+                        {% endif %}
+
+                        <label for="sort">Urutkan</label>
+
+                        <select
+                            id="sort"
+                            name="sort"
+                            onchange="this.form.submit()"
+                        >
+                            <option
+                                value="terbaru"
+                                {% if sort == 'terbaru' %}selected{% endif %}
+                            >
+                                Terbaru
+                            </option>
+
+                            <option
+                                value="harga_terendah"
+                                {% if sort == 'harga_terendah' %}selected{% endif %}
+                            >
+                                Harga terendah
+                            </option>
+
+                            <option
+                                value="harga_tertinggi"
+                                {% if sort == 'harga_tertinggi' %}selected{% endif %}
+                            >
+                                Harga tertinggi
+                            </option>
+
+                            <option
+                                value="nama"
+                                {% if sort == 'nama' %}selected{% endif %}
+                            >
+                                Nama produk
+                            </option>
+                        </select>
+                    </form>
+                </div>
+
+                {% if products %}
+
+                    <div class="catalog-product-grid">
+
+                        {% for product in products %}
+                            <article class="catalog-product-card">
+
+                                <a
+                                    class="catalog-product-image"
+                                    href="#"
+                                    aria-label="{{ product.nama_produk }}"
+                                >
+                                    {% if product.gambar_toko %}
+                                        <img
+                                            src="{{ product.gambar_toko }}"
+                                            alt="{{ product.nama_produk }}"
+                                            loading="lazy"
+                                            onerror="this.style.display='none'; this.nextElementSibling.hidden=false;"
+                                        >
+
+                                        <span
+                                            class="catalog-image-fallback"
+                                            hidden
+                                        >
+                                            Gambar tidak tersedia
+                                        </span>
+                                    {% else %}
+                                        <span class="catalog-image-fallback">
+                                            Gambar belum tersedia
+                                        </span>
+                                    {% endif %}
+                                </a>
+
+                                <div class="catalog-product-info">
+
+                                    <p class="catalog-product-category">
+                                        {{ product.nama_kategori }}
+                                    </p>
+
+                                    <h2>
+                                        {{ product.nama_produk }}
+                                    </h2>
+
+                                    {% if product.diskon_persen and
+                                        product.diskon_persen > 0 %}
+                                        <p class="catalog-old-price">
+                                            Rp{{ "{:,.0f}".format(
+                                                product.harga_produk|float
+                                            ).replace(",", ".") }}
+                                        </p>
+                                    {% endif %}
+
+                                    <p class="catalog-product-price">
+                                        Rp{{ "{:,.0f}".format(
+                                            product.harga_final
+                                        ).replace(",", ".") }}
+                                    </p>
+
+                                    {% if product.diskon_persen and
+                                        product.diskon_persen > 0 %}
+                                        <span class="catalog-discount">
+                                            Diskon
+                                            {{ product.diskon_persen }}%
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+                            </article>
+                        {% endfor %}
+
+                    </div>
+
+                    {% if total_pages > 1 %}
+                        <nav
+                            class="catalog-pagination"
+                            aria-label="Pagination"
+                        >
+                            {% if page > 1 %}
+                                <a href="{{ url_for(
+                                    'store.catalog',
+                                    page=page - 1,
+                                    q=search,
+                                    kategori=selected_category.slug_kategori
+                                        if selected_category else '',
+                                    sort=sort
+                                ) }}">
+                                    &larr; Sebelumnya
+                                </a>
+                            {% endif %}
+
+                            <span>
+                                Halaman {{ page }} dari {{ total_pages }}
+                            </span>
+
+                            {% if page < total_pages %}
+                                <a href="{{ url_for(
+                                    'store.catalog',
+                                    page=page + 1,
+                                    q=search,
+                                    kategori=selected_category.slug_kategori
+                                        if selected_category else '',
+                                    sort=sort
+                                ) }}">
+                                    Berikutnya &rarr;
+                                </a>
+                            {% endif %}
+                        </nav>
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="catalog-empty">
+                        <h2>Produk belum ditemukan</h2>
+                        <p>
+                            Coba gunakan kata kunci lain
+                            atau pilih kategori berbeda.
+                        </p>
+
+                        <a href="{{ url_for('store.catalog') }}">
+                            Lihat semua produk
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="catalog-footer">
+        <div class="catalog-container">
+            <p>
+                &copy; {{ 2026 }} LittleJoy.
+                Temani setiap langkah kecil.
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

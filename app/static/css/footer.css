@@ -1,0 +1,152 @@
+/* Kurangi jarak keseluruhan footer */
+.site-footer {
+    margin-top: 24px;
+    padding-top: 30px;
+}
+
+/* Buat kolom lebih rapat dan proporsional */
+.site-footer .footer-grid {
+    grid-template-columns: 1.15fr 0.7fr 0.95fr 1fr;
+    gap: 24px;
+    padding-bottom: 24px;
+}
+
+/* Cegah konten melebar dan mengacaukan grid */
+.site-footer .footer-about,
+.site-footer .footer-links,
+.site-footer .footer-note {
+    min-width: 0;
+}
+
+/* Rapikan logo brand */
+.site-footer .footer-brand {
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 28px;
+}
+
+.site-footer .footer-brand-icon {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+}
+
+/* Rapikan deskripsi */
+.site-footer .footer-description {
+    max-width: 290px;
+    line-height: 1.7;
+}
+
+/* Ikon sosial: ukuran, posisi, dan jarak seragam */
+.site-footer .footer-socials {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.site-footer .footer-socials a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    line-height: 1;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.site-footer .footer-socials a i {
+    display: block;
+    line-height: 1;
+    font-size: 16px;
+}
+
+/* Jarak heading dan tautan lebih rapat */
+.site-footer .footer-links {
+    padding-top: 5px;
+}
+
+.site-footer .footer-links h4 {
+    margin-bottom: 12px;
+}
+
+.site-footer .footer-links a {
+    margin-bottom: 9px;
+    line-height: 1.5;
+}
+
+/* Kartu kanan tidak terlalu besar */
+.site-footer .footer-note {
+    padding: 18px;
+    border-radius: 18px;
+}
+
+.site-footer .footer-note-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 10px;
+}
+
+.site-footer .footer-note h4 {
+    margin-bottom: 8px;
+}
+
+.site-footer .footer-note p {
+    margin-bottom: 12px;
+    line-height: 1.65;
+}
+
+/* Garis copyright lebih dekat dengan konten */
+.site-footer .footer-bottom {
+    padding-top: 14px;
+    padding-bottom: 15px;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+    .site-footer .footer-grid {
+        grid-template-columns: 1.1fr 0.8fr 1fr;
+        gap: 22px;
+    }
+
+    .site-footer .footer-note {
+        grid-column: 1 / -1;
+    }
+}
+
+/* HP */
+@media (max-width: 760px) {
+    .site-footer {
+        padding-top: 26px;
+    }
+
+    .site-footer .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 16px;
+    }
+
+    .site-footer .footer-about,
+    .site-footer .footer-note {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .site-footer .footer-grid {
+        gap: 20px 14px;
+    }
+
+    .site-footer .footer-socials {
+        gap: 8px;
+    }
+
+    .site-footer .footer-bottom {
+        gap: 4px;
+    }
+}

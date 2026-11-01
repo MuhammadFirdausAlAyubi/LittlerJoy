@@ -1,0 +1,421 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFF4DE">
+    <title>LittleJoy | Kebutuhan Si Kecil</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/store.css') }}">
+
+    <!-- CSS khusus footer -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/footer.css') }}">
+</head>
+
+<body>
+
+<a class="skip-link" href="#produk">Langsung ke produk</a>
+
+{% include "store/partials/header.html" %}
+
+<main>
+
+    <!-- BANNER UTAMA -->
+    <section class="container hero"
+             id="promo"
+             aria-label="Promo LittleJoy">
+
+        <div class="hero-carousel">
+
+            <article class="hero-slide slide-one active">
+
+                <div class="hero-copy">
+                    <span class="pill">Koleksi bayi LittleJoy</span>
+
+                    <h1>Awal kecil, kenangan indah.</h1>
+
+                    <p>
+                        Pakaian dan kebutuhan nyaman untuk menemani
+                        tumbuh kembang si kecil.
+                    </p>
+
+                    <a class="btn btn-primary" href="#kategori">
+                        Jelajahi koleksi
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="hero-visual">
+                    <img src="{{ url_for('static', filename='img/hero-1.jpg') }}"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=1600&q=85'"
+                         alt="Bayi tersenyum bersama perlengkapannya"
+                         width="1600"
+                         height="1000"
+                         fetchpriority="high">
+                </div>
+
+            </article>
+
+            <article class="hero-slide slide-two">
+
+                <div class="hero-copy">
+                    <span class="pill">Pakaian nyaman</span>
+
+                    <h1>Nyaman di setiap petualangan.</h1>
+
+                    <p>
+                        Pilih pakaian dan perlengkapan untuk aktivitas
+                        si kecil setiap hari.
+                    </p>
+
+                    <a class="btn btn-primary" href="#produk">
+                        Lihat produk
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="hero-visual">
+                    <i class="bi bi-balloon-heart-fill hero-fallback"
+                       aria-hidden="true"></i>
+
+                    <img src="{{ url_for('static', filename='img/hero-2.jpg') }}"
+                         onerror="this.style.display='none'"
+                         alt="Anak bermain dengan perlengkapan nyaman"
+                         width="1600"
+                         height="1000">
+                </div>
+
+            </article>
+
+            <article class="hero-slide slide-three">
+
+                <div class="hero-copy">
+                    <span class="pill">Penuh cinta</span>
+
+                    <h1>Semua kebutuhan si kecil, di satu tempat.</h1>
+
+                    <p>
+                        Jelajahi berbagai pilihan untuk mendukung setiap
+                        momen tumbuh kembangnya.
+                    </p>
+
+                    <a class="btn btn-primary" href="#kategori">
+                        Temukan favoritmu
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="hero-visual">
+                    <img src="{{ url_for('static', filename='img/hero-3.jpg') }}"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1600&q=85'"
+                         alt="Momen bahagia bersama si kecil"
+                         width="1600"
+                         height="1000">
+                </div>
+
+            </article>
+
+            <button class="hero-arrow hero-prev"
+                    type="button"
+                    aria-label="Banner sebelumnya">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <button class="hero-arrow hero-next"
+                    type="button"
+                    aria-label="Banner berikutnya">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <div class="hero-dots">
+                <button class="hero-dot active"
+                        type="button"
+                        aria-label="Banner 1"></button>
+
+                <button class="hero-dot"
+                        type="button"
+                        aria-label="Banner 2"></button>
+
+                <button class="hero-dot"
+                        type="button"
+                        aria-label="Banner 3"></button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- KATEGORI -->
+    <section class="container section" id="kategori">
+
+        <div class="section-heading">
+            <div>
+                <h2>Belanja berdasarkan kategori</h2>
+                <p>Temukan kebutuhan favorit keluarga dalam satu tempat.</p>
+            </div>
+
+            <div class="scroll-controls" aria-hidden="true">
+                <button type="button"
+                        class="scroll-btn"
+                        data-scroll="-1"
+                        tabindex="-1">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <button type="button"
+                        class="scroll-btn"
+                        data-scroll="1"
+                        tabindex="-1">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="category-scroller" id="category-scroller">
+
+            {% for category in categories %}
+                {% set cat_name = category.get('nama_kategori', 'Kategori') %}
+                {% set cat_key = cat_name|lower %}
+                {% set cat_id = category.get('id_kategori') %}
+                {% set cat_photo = category.get('gambar_kategori') or category.get('url_gambar') %}
+
+                {% if 'pakaian' in cat_key or 'baju' in cat_key %}
+                    {% set cat_icon = 'bi-handbag' %}
+                {% elif 'makan' in cat_key or 'minum' in cat_key %}
+                    {% set cat_icon = 'bi-cup-straw' %}
+                {% elif 'perawatan' in cat_key or 'mandi' in cat_key %}
+                    {% set cat_icon = 'bi-droplet-half' %}
+                {% elif 'stroller' in cat_key or 'car seat' in cat_key or 'bepergian' in cat_key %}
+                    {% set cat_icon = 'bi-truck' %}
+                {% elif 'tidur' in cat_key or 'kamar' in cat_key %}
+                    {% set cat_icon = 'bi-moon-stars' %}
+                {% elif 'mainan' in cat_key or 'edukasi' in cat_key %}
+                    {% set cat_icon = 'bi-puzzle' %}
+                {% else %}
+                    {% set cat_icon = 'bi-balloon-heart' %}
+                {% endif %}
+
+                <a class="category-item tone-{{ loop.index0 % 4 }}{% if active_category|string == cat_id|string %} is-active{% endif %}"
+                   href="{% if cat_id is not none %}{{ url_for('store.home', kategori=cat_id) }}{% endif %}#produk">
+
+                    <span class="category-circle">
+                        {% if cat_photo %}
+                            <img src="{{ cat_photo }}" alt="" loading="lazy">
+                        {% else %}
+                            <i class="bi {{ cat_icon }}"></i>
+                        {% endif %}
+                    </span>
+
+                    <span class="category-label">{{ cat_name }}</span>
+                </a>
+
+            {% else %}
+                <p class="empty-message">Kategori belum tersedia.</p>
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <!-- UBIN PROMO -->
+    <section class="container promo-tiles" aria-label="Pilihan khusus">
+
+        <a class="promo-tile tile-pink" href="#produk">
+            <span class="tile-icon">
+                <i class="bi bi-stars"></i>
+            </span>
+
+            <span class="tile-text">
+                <strong>Koleksi terbaru</strong>
+                <small>Produk baru yang baru saja hadir</small>
+            </span>
+
+            <i class="bi bi-arrow-right tile-arrow"></i>
+        </a>
+
+        <a class="promo-tile tile-peach" href="#produk">
+            <span class="tile-icon">
+                <i class="bi bi-gift"></i>
+            </span>
+
+            <span class="tile-text">
+                <strong>Pilihan hadiah</strong>
+                <small>Cocok untuk menyambut si kecil</small>
+            </span>
+
+            <i class="bi bi-arrow-right tile-arrow"></i>
+        </a>
+
+        <a class="promo-tile tile-cream" href="#produk">
+            <span class="tile-icon">
+                <i class="bi bi-heart"></i>
+            </span>
+
+            <span class="tile-text">
+                <strong>Kebutuhan harian</strong>
+                <small>Perlengkapan yang dipakai setiap hari</small>
+            </span>
+
+            <i class="bi bi-arrow-right tile-arrow"></i>
+        </a>
+
+    </section>
+
+    <!-- PRODUK -->
+    <section class="container section products-section" id="produk">
+
+        <div class="section-heading">
+            <div>
+                <h2>
+                    {% if search_query %}
+                        Hasil pencarian
+                    {% elif active_category_name %}
+                        {{ active_category_name }}
+                    {% else %}
+                        Produk pilihan untuk si kecil
+                    {% endif %}
+                </h2>
+
+                <p>
+                    {% if search_query %}
+                        Hasil untuk “{{ search_query }}”
+                    {% elif active_category_name %}
+                        Semua produk dalam kategori ini.
+                    {% else %}
+                        Produk yang tersedia di toko LittleJoy.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="heading-side">
+                {% if search_query or active_category_name %}
+                    <a class="clear-filter"
+                       href="{{ url_for('store.home') }}#produk">
+                        <i class="bi bi-x-lg"></i> Hapus filter
+                    </a>
+                {% endif %}
+
+                <span class="product-count">
+                    {{ products|length }} produk
+                </span>
+            </div>
+        </div>
+
+        <div class="product-grid">
+
+          
+{% for product in products %}
+    <article class="product-card">
+
+        <div class="product-media">
+
+            <a class="product-detail-link product-media-link"
+               href="{{ url_for('store.product_detail', slug=product.get('slug_produk') or product.get('id_produk')) }}"
+               aria-label="Lihat detail {{ product.get('nama_produk', 'produk') }}">
+
+                {% if product.gambar_toko %}
+                    <img src="{{ product.gambar_toko }}"
+                         alt="{{ product.get('nama_produk', 'Produk LittleJoy') }}"
+                         loading="lazy">
+                {% else %}
+                    <div class="image-placeholder">
+                        <i class="bi bi-image"></i>
+                        <span>Gambar belum tersedia</span>
+                    </div>
+                {% endif %}
+
+            </a>
+
+            {% if loop.index <= 4 and not search_query and not active_category_name %}
+                <span class="product-tag">Baru</span>
+            {% endif %}
+
+            <button class="wish-btn"
+                    type="button"
+                    aria-pressed="false"
+                    aria-label="Simpan ke wishlist">
+                <i class="bi bi-heart"></i>
+            </button>
+
+        </div>
+
+        <div class="product-info">
+
+            <span class="product-category">
+                {{ product.get('nama_kategori') or 'Pilihan untuk si kecil' }}
+            </span>
+
+            <h3>
+                <a class="product-title-link"
+                   href="{{ url_for('store.product_detail', slug=product.get('slug_produk') or product.get('id_produk')) }}">
+                    {{ product.get('nama_produk', 'Produk') }}
+                </a>
+            </h3>
+
+            <p class="product-price">
+                {% if product.get('harga_produk') is not none %}
+                    Rp {{ "{:,.0f}".format(product.get('harga_produk')|float).replace(",", ".") }}
+                {% else %}
+                    Harga belum tersedia
+                {% endif %}
+            </p>
+
+            <a class="btn-add"
+               href="{{ url_for('store.product_detail', slug=product.get('slug_produk') or product.get('id_produk')) }}"
+               aria-label="Lihat detail {{ product.get('nama_produk', 'produk') }}">
+                <i class="bi bi-eye"></i>
+                Lihat detail
+            </a>
+
+        </div>
+
+    </article>
+{% else %}
+    <div class="empty-products">
+        <i class="bi bi-box-seam"></i>
+        <h3>Produk belum ditemukan</h3>
+        <p>
+            Coba kata kunci lain, atau tambahkan produk
+            lewat Admin LittleJoy.
+        </p>
+    </div>
+{% endfor %}
+
+
+        </div>
+    </section>
+
+    <!-- PENUTUP -->
+    <section class="container closing">
+        <div class="closing-inner">
+            <i class="bi bi-balloon-heart-fill closing-icon"
+               aria-hidden="true"></i>
+
+            <h2>Hal-hal kecil, kebahagiaan yang besar.</h2>
+            <p>Mulai belanja kebutuhan si kecil hari ini.</p>
+
+            <a class="btn btn-primary" href="#produk">
+                Temukan produk favoritmu
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<!-- FOOTER DIPISAH KE FILE SENDIRI -->
+{% include "store/partials/footer.html" %}
+
+<script src="{{ url_for('static', filename='js/store.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+
+<header class="app-header navbar navbar-expand">
+    <div class="container-fluid header-inner">
+        <button class="btn btn-light header-menu-button"
+                type="button"
+                data-lte-toggle="sidebar"
+                aria-label="Buka atau tutup sidebar">
+            <i class="bi bi-list"></i>
+        </button>
+
+        <form class="admin-search"
+              action="{{ url_for('admin.table_list', table_name='tb_produk') }}"
+              method="get">
+            <i class="bi bi-search"></i>
+            <input type="search"
+                   name="q"
+                   placeholder="Cari produk, kategori, atau data..."
+                   aria-label="Cari data">
+        </form>
+
+        <div class="admin-profile">
+            <div class="admin-avatar">A</div>
+            <div class="admin-profile-info">
+                <div class="fw-semibold">Admin LittleJoy</div>
+                <small>Administrator</small>
+            </div>
+        </div>
+    </div>
+</header>

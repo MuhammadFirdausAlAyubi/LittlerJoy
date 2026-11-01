@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFF4DE">
+
+    <title>Checkout | LittleJoy</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/store.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/footer.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/product-detail.css') }}">
+
+    <style>
+        :root {
+            --checkout-pink: #b77d86;
+            --checkout-pink-dark: #9f6570;
+            --checkout-cream: #fffaf5;
+            --checkout-border: #f0dfd9;
+            --checkout-text: #654b49;
+            --checkout-muted: #927d78;
+            --checkout-soft: #f8eee8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fffdfb;
+            color: var(--checkout-text);
+            font-family: "Nunito", sans-serif;
+        }
+
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* HEADER */
+        .checkout-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 250, 245, 0.96);
+            border-bottom: 1px solid var(--checkout-border);
+            backdrop-filter: blur(12px);
+        }
+
+        .checkout-header-inner {
+            width: min(1160px, calc(100% - 40px));
+            min-height: 76px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .checkout-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--checkout-text);
+            font-family: "Fraunces", serif;
+            font-size: 25px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .checkout-brand-icon {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #f5e3df;
+            color: var(--checkout-pink);
+            font-size: 20px;
+        }
+
+        .checkout-header-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--checkout-text);
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .checkout-header-link:hover {
+            color: var(--checkout-pink-dark);
+        }
+
+        /* HALAMAN */
+        .checkout-page {
+            width: min(1080px, calc(100% - 40px));
+            margin: 42px auto 76px;
+        }
+
+        .checkout-breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            color: var(--checkout-muted);
+            font-size: 13px;
+        }
+
+        .checkout-breadcrumb a {
+            color: var(--checkout-muted);
+            text-decoration: none;
+        }
+
+        .checkout-breadcrumb a:hover {
+            color: var(--checkout-pink-dark);
+        }
+
+        .checkout-breadcrumb i {
+            font-size: 10px;
+        }
+
+        .checkout-heading {
+            margin-bottom: 28px;
+        }
+
+        .checkout-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            color: var(--checkout-pink-dark);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .checkout-heading h1 {
+            margin: 0;
+            color: var(--checkout-text);
+            font-family: "Fraunces", serif;
+            font-size: clamp(34px, 5vw, 46px);
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .checkout-heading p {
+            max-width: 540px;
+            margin: 12px 0 0;
+            color: var(--checkout-muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* LAYOUT */
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 310px;
+            align-items: start;
+            gap: 24px;
+        }
+
+        .checkout-card {
+            min-width: 0;
+            padding: 28px;
+            border: 1px solid var(--checkout-border);
+            border-radius: 22px;
+            background: #fff;
+            box-shadow: 0 10px 32px rgba(101, 75, 73, 0.055);
+        }
+
+        .checkout-section-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 22px;
+        }
+
+        .checkout-section-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: var(--checkout-soft);
+            color: var(--checkout-pink-dark);
+            font-size: 19px;
+        }
+
+        .checkout-section-heading h2 {
+            margin: 0;
+            color: var(--checkout-text);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .checkout-section-heading p {
+            margin: 4px 0 0;
+            color: var(--checkout-muted);
+            font-size: 12px;
+        }
+
+        /* PRODUK */
+        .checkout-items {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .checkout-item {
+            display: grid;
+            grid-template-columns: 84px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f2e9e4;
+        }
+
+        .checkout-item:first-child {
+            padding-top: 4px;
+        }
+
+        .checkout-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkout-item-image {
+            width: 84px;
+            height: 84px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid #f1e6e0;
+            border-radius: 16px;
+            background: var(--checkout-cream);
+        }
+
+        .checkout-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .checkout-item-image i {
+            color: #c4aaa3;
+            font-size: 25px;
+        }
+
+        .checkout-item-info {
+            min-width: 0;
+        }
+
+        .checkout-item-info h3 {
+            margin: 0;
+            overflow-wrap: anywhere;
+            color: var(--checkout-text);
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.5;
+        }
+
+        .checkout-item-quantity {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            color: var(--checkout-muted);
+            font-size: 13px;
+        }
+
+        .checkout-item-quantity i {
+            color: var(--checkout-pink);
+        }
+
+        .checkout-item-subtotal {
+            color: var(--checkout-pink-dark);
+            font-size: 14px;
+            font-weight: 800;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* PANEL TOTAL */
+        .checkout-summary {
+            position: sticky;
+            top: 100px;
+            padding: 25px;
+            border: 1px solid var(--checkout-border);
+            border-radius: 22px;
+            background: var(--checkout-cream);
+            box-shadow: 0 10px 32px rgba(101, 75, 73, 0.045);
+        }
+
+        .checkout-summary h2 {
+            margin: 0 0 20px;
+            color: var(--checkout-text);
+            font-family: "Fraunces", serif;
+            font-size: 23px;
+            font-weight: 600;
+        }
+
+        .checkout-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+            color: var(--checkout-muted);
+            font-size: 14px;
+        }
+
+        .checkout-summary-row strong {
+            color: var(--checkout-text);
+            text-align: right;
+        }
+
+        .checkout-summary-divider {
+            margin: 20px 0;
+            border: 0;
+            border-top: 1px dashed #e7d3cc;
+        }
+
+        .checkout-grand-total {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .checkout-grand-total span {
+            color: var(--checkout-muted);
+            font-size: 13px;
+        }
+
+        .checkout-grand-total strong {
+            color: var(--checkout-pink-dark);
+            font-size: clamp(23px, 3vw, 29px);
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .checkout-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            margin-top: 24px;
+            padding: 14px;
+            border: 1px solid #f0dfcf;
+            border-radius: 14px;
+            background: #fff6e9;
+            color: #826c55;
+        }
+
+        .checkout-notice > i {
+            flex-shrink: 0;
+            margin-top: 2px;
+            font-size: 17px;
+        }
+
+        .checkout-notice p {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .checkout-notice strong {
+            color: #765840;
+        }
+
+        /* TOMBOL */
+        .checkout-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin-top: 22px;
+        }
+
+        .checkout-button {
+            width: 100%;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 13px 16px;
+            border: 1px solid transparent;
+            border-radius: 13px;
+            font-family: "Nunito", sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            text-align: center;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.2s;
+            cursor: pointer;
+        }
+
+        .checkout-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .checkout-button-primary {
+            background: var(--checkout-pink);
+            color: #fff;
+        }
+
+        .checkout-button-primary:hover {
+            background: var(--checkout-pink-dark);
+            color: #fff;
+        }
+
+        .checkout-button-secondary {
+            border-color: var(--checkout-border);
+            background: #fff;
+            color: var(--checkout-text);
+        }
+
+        .checkout-button-secondary:hover {
+            background: var(--checkout-soft);
+            color: var(--checkout-pink-dark);
+        }
+
+        .checkout-trust {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            margin-top: 17px;
+            color: var(--checkout-muted);
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .checkout-trust i {
+            color: var(--checkout-pink);
+        }
+
+        /* KERANJANG KOSONG */
+        .checkout-empty {
+            padding: 30px 10px;
+            text-align: center;
+        }
+
+        .checkout-empty-icon {
+            width: 76px;
+            height: 76px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 18px;
+            border-radius: 24px;
+            background: var(--checkout-soft);
+            color: var(--checkout-pink);
+            font-size: 32px;
+        }
+
+        .checkout-empty h2 {
+            margin: 0 0 8px;
+            font-family: "Fraunces", serif;
+            font-size: 25px;
+        }
+
+        .checkout-empty p {
+            margin: 0 auto 20px;
+            color: var(--checkout-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 820px) {
+            .checkout-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .checkout-summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .checkout-header-inner {
+                width: calc(100% - 30px);
+                min-height: 66px;
+            }
+
+            .checkout-brand {
+                font-size: 22px;
+            }
+
+            .checkout-brand-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .checkout-header-link {
+                font-size: 12px;
+            }
+
+            .checkout-page {
+                width: calc(100% - 28px);
+                margin: 26px auto 45px;
+            }
+
+            .checkout-breadcrumb {
+                margin-bottom: 22px;
+                font-size: 12px;
+            }
+
+            .checkout-heading {
+                margin-bottom: 22px;
+            }
+
+            .checkout-heading p {
+                font-size: 13px;
+            }
+
+            .checkout-card {
+                padding: 19px 16px;
+                border-radius: 18px;
+            }
+
+            .checkout-item {
+                grid-template-columns: 64px minmax(0, 1fr);
+                gap: 12px;
+                padding: 16px 0;
+            }
+
+            .checkout-item-image {
+                width: 64px;
+                height: 64px;
+                border-radius: 12px;
+            }
+
+            .checkout-item-info h3 {
+                font-size: 13px;
+            }
+
+            .checkout-item-subtotal {
+                grid-column: 2;
+                margin-top: -7px;
+                text-align: left;
+            }
+
+            .checkout-summary {
+                padding: 21px 18px;
+                border-radius: 18px;
+            }
+
+            .checkout-summary h2 {
+                font-size: 21px;
+            }
+        }
+                /* FORM CHECKOUT */
+        .checkout-form-section {
+            margin-top: 28px;
+            padding-top: 25px;
+            border-top: 1px solid var(--checkout-border);
+        }
+
+        .checkout-form-group {
+            margin-bottom: 20px;
+        }
+
+        .checkout-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--checkout-text);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .checkout-form-group textarea,
+        .checkout-form-group input,
+        .checkout-form-group select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--checkout-border);
+            border-radius: 12px;
+            outline: none;
+            background: #fffdfb;
+            color: var(--checkout-text);
+            font: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .checkout-form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .checkout-form-group textarea:focus,
+        .checkout-form-group input:focus,
+        .checkout-form-group select:focus {
+            border-color: var(--checkout-pink);
+            box-shadow: 0 0 0 3px rgba(183, 125, 134, 0.12);
+        }
+
+        .checkout-form-help {
+            display: block;
+            margin-top: 7px;
+            color: var(--checkout-muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .checkout-payment-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 15px;
+            border: 1px solid var(--checkout-border);
+            border-radius: 14px;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .checkout-payment-option input {
+            margin-top: 4px;
+            accent-color: var(--checkout-pink);
+        }
+
+        .checkout-payment-option strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--checkout-text);
+            font-size: 14px;
+        }
+
+        .checkout-payment-option span {
+            display: block;
+            color: var(--checkout-muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .checkout-success {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 36px 28px;
+            border: 1px solid var(--checkout-border);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 10px 32px rgba(101, 75, 73, 0.055);
+            text-align: center;
+        }
+
+        .checkout-success-icon {
+            width: 76px;
+            height: 76px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 20px;
+            border-radius: 25px;
+            background: var(--checkout-soft);
+            color: var(--checkout-pink-dark);
+            font-size: 34px;
+        }
+
+        .checkout-success h2 {
+            margin: 0 0 12px;
+            color: var(--checkout-text);
+            font-family: "Fraunces", serif;
+            font-size: 30px;
+        }
+
+        .checkout-success p {
+            color: var(--checkout-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .checkout-order-code {
+            margin: 22px 0;
+            padding: 17px;
+            border: 1px dashed var(--checkout-pink);
+            border-radius: 14px;
+            background: var(--checkout-cream);
+        }
+
+        .checkout-order-code span {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--checkout-muted);
+            font-size: 12px;
+        }
+
+        .checkout-order-code strong {
+            color: var(--checkout-pink-dark);
+            font-size: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .checkout-flash {
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border: 1px solid var(--checkout-border);
+            border-radius: 12px;
+            background: var(--checkout-cream);
+            color: var(--checkout-text);
+            font-size: 13px;
+            line-height: 1.7;
+        } 
+    </style>
+</head>
+<body>
+
+    <!-- HEADER LITTLEJOY -->
+    {% include "store/partials/header.html" %}
+
+    <main class="checkout-page">
+
+        <!-- BREADCRUMB -->
+        <nav class="checkout-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ url_for('store.home') }}">Beranda</a>
+            <i class="bi bi-chevron-right"></i>
+            <a href="{{ url_for('store.cart') }}">Keranjang</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>Checkout</span>
+        </nav>
+
+       {% if order_success %}
+
+    <!-- KONFIRMASI PESANAN -->
+    <section class="checkout-success">
+
+        <div class="checkout-success-icon">
+            <i class="bi bi-check2-circle"></i>
+        </div>
+
+        {% if order_method == "transfer_bank" %}
+
+            <h2>Pesanan Berhasil Dibuat!</h2>
+
+            <p>
+                Terima kasih telah berbelanja di LittleJoy.
+                Pesananmu berhasil disimpan. Silakan simpan kode
+                pesanan berikut untuk keperluan konfirmasi pembayaran.
+            </p>
+
+            <div class="checkout-order-code">
+                <span>Kode pesanan</span>
+                <strong>{{ order_success }}</strong>
+            </div>
+
+            <p>
+                <strong>Status: Menunggu Pembayaran</strong><br>
+                Silakan hubungi admin LittleJoy untuk mendapatkan
+                informasi rekening tujuan transfer. Setelah melakukan
+                pembayaran, konfirmasikan pembayaran kepada admin
+                dengan menyertakan kode pesanan di atas.
+            </p>
+
+        {% elif order_method == "cod" %}
+
+            <h2>Pesanan Berhasil Dibuat!</h2>
+
+            <p>
+                Terima kasih telah berbelanja di LittleJoy.
+                Pesananmu berhasil disimpan dan akan diproses
+                oleh admin.
+            </p>
+
+            <p>
+                <strong>Metode Pembayaran: Bayar di Tempat (COD)</strong><br>
+                Pembayaran dilakukan secara langsung kepada kurir
+                ketika pesanan telah sampai di alamat tujuan.
+                Kamu tidak perlu melakukan transfer terlebih dahulu.
+            </p>
+
+        {% endif %}
+
+        <div class="checkout-actions">
+            <a href="{{ url_for('store.home') }}"
+               class="checkout-button checkout-button-primary">
+                <i class="bi bi-shop"></i>
+                Kembali ke Beranda
+            </a>
+        </div>
+
+    </section>
+
+    {% else %}
+            <!-- JUDUL -->
+            <section class="checkout-heading">
+                <span class="checkout-eyebrow">
+                    <i class="bi bi-heart-fill"></i>
+                    ALMOST THERE
+                </span>
+
+                <h1>Checkout</h1>
+
+                <p>
+                    Satu langkah lagi untuk pilihan kecil yang penuh
+                    kebahagiaan. Periksa produk, isi alamat pengiriman,
+                    lalu pilih metode pembayaran.
+                </p>
+            </section>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="checkout-flash" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if cart_items %}
+
+                <form method="POST"
+                      action="{{ url_for('store.checkout') }}"
+                      id="checkout-form">
+
+                    <div class="checkout-layout">
+
+                        <!-- DAFTAR PRODUK DAN DATA PENGIRIMAN -->
+                        <section class="checkout-card">
+
+                            <div class="checkout-section-heading">
+                                <span class="checkout-section-icon">
+                                    <i class="bi bi-bag-heart"></i>
+                                </span>
+
+                                <div>
+                                    <h2>Ringkasan Pesanan</h2>
+                                    <p>
+                                        Periksa produk pilihanmu sebelum
+                                        membuat pesanan.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="checkout-items">
+
+                                {% for item in cart_items %}
+                                    <article class="checkout-item">
+
+                                        <div class="checkout-item-image">
+                                            {% if item.gambar_toko %}
+                                                <img
+                                                    src="{{ item.gambar_toko }}"
+                                                    alt="{{ item.nama_produk }}"
+                                                    loading="lazy"
+                                                >
+                                            {% else %}
+                                                <i class="bi bi-image"></i>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="checkout-item-info">
+                                            <h3>{{ item.nama_produk }}</h3>
+
+                                            <span class="checkout-item-quantity">
+                                                <i class="bi bi-box-seam"></i>
+                                                {{ item.jumlah }} barang
+                                            </span>
+
+                                            {% if item.label_varian %}
+                                                <span class="checkout-form-help">
+                                                    Varian: {{ item.label_varian }}
+                                                </span>
+                                            {% endif %}
+
+                                            <span class="checkout-form-help">
+                                                Harga satuan: Rp
+                                                {{ "{:,.0f}".format(item.harga_final).replace(",", ".") }}
+                                            </span>
+                                        </div>
+
+                                        <div class="checkout-item-subtotal">
+                                            Rp
+                                            {{ "{:,.0f}".format(item.subtotal).replace(",", ".") }}
+                                        </div>
+
+                                    </article>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- ALAMAT PENGIRIMAN -->
+                            <div class="checkout-form-section">
+
+                                <div class="checkout-section-heading">
+                                    <span class="checkout-section-icon">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </span>
+
+                                    <div>
+                                        <h2>Alamat Pengiriman</h2>
+                                        <p>
+                                            Pastikan alamat tujuan ditulis
+                                            dengan lengkap.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="checkout-form-group">
+                                    <label for="alamat_pengiriman">
+                                        Alamat lengkap
+                                    </label>
+
+                                    <textarea
+                                        id="alamat_pengiriman"
+                                        name="alamat_pengiriman"
+                                        placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, provinsi, dan kode pos"
+                                        minlength="10"
+                                        maxlength="1000"
+                                        required
+                                    ></textarea>
+
+                                    <span class="checkout-form-help">
+                                        Masukkan alamat yang bisa digunakan
+                                        kurir untuk mengantarkan pesanan.
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <!-- METODE PEMBAYARAN -->
+                            <div class="checkout-form-section">
+
+                                <div class="checkout-section-heading">
+                                    <span class="checkout-section-icon">
+                                        <i class="bi bi-wallet2"></i>
+                                    </span>
+
+                                    <div>
+                                        <h2>Metode Pembayaran</h2>
+                                        <p>
+                                            Pilih metode pembayaran yang
+                                            tersedia.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <label class="checkout-payment-option">
+                                    <input
+                                        type="radio"
+                                        name="metode_pembayaran"
+                                        value="transfer_bank"
+                                        required
+                                    >
+
+                                    <div>
+                                        <strong>Transfer Bank</strong>
+                                        <span>
+                                            Pembayaran melalui transfer bank.
+                                            Detail rekening perlu dikonfirmasi
+                                            dengan admin LittleJoy.
+                                        </span>
+                                    </div>
+                                </label>
+
+                                <label class="checkout-payment-option">
+                                    <input
+                                        type="radio"
+                                        name="metode_pembayaran"
+                                        value="cod"
+                                        required
+                                    >
+
+                                    <div>
+                                        <strong>Bayar di Tempat (COD)</strong>
+                                        <span>
+                                            Pembayaran dilakukan ketika pesanan
+                                            diterima, jika layanan COD tersedia
+                                            untuk alamatmu.
+                                        </span>
+                                    </div>
+                                </label>
+
+                            </div>
+
+                            <!-- INFORMASI -->
+                            <div class="checkout-notice">
+                                <i class="bi bi-info-circle"></i>
+
+                                <p>
+                                    <strong>Informasi checkout</strong><br>
+                                    Pesanan akan disimpan setelah kamu menekan
+                                    tombol buat pesanan. Ongkos kirim saat ini
+                                    belum dihitung dan masih bernilai Rp0.
+                                    Pastikan metode pembayaran yang dipilih
+                                    sudah sesuai.
+                                </p>
+                            </div>
+
+                        </section>
+                                                <!-- PANEL TOTAL -->
+                        <aside class="checkout-summary">
+
+                            <h2>Total Pesanan</h2>
+
+                            <div class="checkout-summary-row">
+                                <span>Jenis produk</span>
+                                <strong>{{ cart_items|length }} produk</strong>
+                            </div>
+
+                            <div class="checkout-summary-row">
+                                <span>Total barang</span>
+                                <strong>
+                                    {{ cart_items | sum(attribute='jumlah') }}
+                                    barang
+                                </strong>
+                            </div>
+
+                            <div class="checkout-summary-row">
+                                <span>Subtotal</span>
+                                <strong>
+                                    Rp {{ "{:,.0f}".format(total).replace(",", ".") }}
+                                </strong>
+                            </div>
+
+                            <div class="checkout-summary-row">
+                                <span>Ongkos kirim</span>
+                                <strong>Rp 0</strong>
+                            </div>
+
+                            <hr class="checkout-summary-divider">
+
+                            <div class="checkout-grand-total">
+                                <span>Total pembayaran</span>
+
+                                <strong>
+                                    Rp {{ "{:,.0f}".format(total).replace(",", ".") }}
+                                </strong>
+                            </div>
+
+                            <div class="checkout-actions">
+
+                                <button
+                                    type="submit"
+                                    class="checkout-button checkout-button-primary"
+                                    id="checkout-submit"
+                                >
+                                    <i class="bi bi-bag-check"></i>
+                                    Buat Pesanan
+                                </button>
+
+                                <a
+                                    href="{{ url_for('store.cart') }}"
+                                    class="checkout-button checkout-button-secondary"
+                                >
+                                    <i class="bi bi-pencil-square"></i>
+                                    Periksa Keranjang
+                                </a>
+
+                                <a
+                                    href="{{ url_for('store.home') }}#produk"
+                                    class="checkout-button checkout-button-secondary"
+                                >
+                                    <i class="bi bi-arrow-left"></i>
+                                    Lanjut Belanja
+                                </a>
+
+                            </div>
+
+                            <div class="checkout-trust">
+                                <i class="bi bi-heart-fill"></i>
+                                <span>Dibuat dengan cinta oleh LittleJoy</span>
+                            </div>
+
+                        </aside>
+
+                    </div>
+                </form>
+
+            {% else %}
+
+                <!-- KONDISI KERANJANG KOSONG -->
+                <section class="checkout-card checkout-empty">
+
+                    <div class="checkout-empty-icon">
+                        <i class="bi bi-bag-x"></i>
+                    </div>
+
+                    <h2>Keranjangmu masih kosong</h2>
+
+                    <p>
+                        Belum ada produk untuk diperiksa.
+                        Yuk, temukan pilihan favoritmu di LittleJoy.
+                    </p>
+
+                    <a
+                        href="{{ url_for('store.home') }}#produk"
+                        class="checkout-button checkout-button-primary"
+                        style="max-width: 240px; margin: 0 auto;"
+                    >
+                        <i class="bi bi-shop"></i>
+                        Jelajahi Produk
+                    </a>
+
+                </section>
+
+            {% endif %}
+
+        {% endif %}
+
+    </main>
+
+    <!-- FOOTER LITTLEJOY -->
+    {% include "store/partials/footer.html" %}
+
+</body>
+</html>

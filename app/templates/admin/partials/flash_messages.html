@@ -1,0 +1,18 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show admin-alert"
+             role="alert">
+            <i class="bi
+                {% if category == 'success' %}bi-check-circle-fill
+                {% elif category == 'warning' %}bi-exclamation-triangle-fill
+                {% else %}bi-info-circle-fill{% endif %} me-2"></i>
+
+            {{ message }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup"></button>
+        </div>
+    {% endfor %}
+{% endwith %}

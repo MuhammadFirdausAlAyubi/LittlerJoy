@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profil Pelanggan | LittleJoy</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fffaf7;
+            color: #654b49;
+            font-family: Arial, sans-serif;
+        }
+
+        .profile-page {
+            width: min(760px, 92%);
+            margin: 48px auto 70px;
+        }
+
+        .profile-heading {
+            margin-bottom: 25px;
+        }
+
+        .profile-heading h1 {
+            margin: 0 0 10px;
+            color: #805b62;
+            font-size: 32px;
+        }
+
+        .profile-heading p {
+            margin: 0;
+            color: #927d78;
+            line-height: 1.7;
+        }
+
+        .profile-card {
+            padding: 30px;
+            border: 1px solid #f0dfd9;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 8px 25px rgba(125, 83, 87, .06);
+        }
+
+        .profile-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 76px;
+            height: 76px;
+            margin-bottom: 25px;
+            border-radius: 50%;
+            background: #f8e5e8;
+            color: #a76575;
+            font-size: 32px;
+        }
+
+        .profile-field {
+            margin-bottom: 20px;
+        }
+
+        .profile-field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #805b62;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .profile-field input,
+        .profile-field textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #e8d8d3;
+            border-radius: 11px;
+            outline: none;
+            background: #fffdfc;
+            color: #654b49;
+            font: inherit;
+        }
+
+        .profile-field input:focus,
+        .profile-field textarea:focus {
+            border-color: #c58e9a;
+            box-shadow: 0 0 0 3px rgba(197, 142, 154, .15);
+        }
+
+        .profile-field textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .profile-field input[readonly] {
+            background: #f7f2f0;
+            color: #927d78;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .profile-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border: 0;
+            border-radius: 999px;
+            background: #b77d86;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .profile-button:hover {
+            background: #9f6570;
+        }
+
+        .profile-button.secondary {
+            border: 1px solid #e8d8d3;
+            background: #fff;
+            color: #805b62;
+        }
+
+        .profile-button.secondary:hover {
+            background: #fff3f0;
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border: 1px solid #dc3545;
+            border-radius: 999px;
+            background: #fff;
+            color: #dc3545;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-logout:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .logout-form {
+            margin-top: 12px;
+        }
+
+        .flash-message {
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border-radius: 10px;
+            background: #e9f7ec;
+            color: #28643a;
+            line-height: 1.5;
+        }
+
+        .flash-message.error {
+            background: #fdeaea;
+            color: #9d3333;
+        }
+
+        @media (max-width: 600px) {
+            .profile-page {
+                margin-top: 30px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+
+            .profile-heading h1 {
+                font-size: 27px;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+            }
+
+            .profile-button {
+                width: 100%;
+            }
+
+            .btn-logout {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="profile-page">
+
+        <header class="profile-heading">
+            <h1>Profil Saya</h1>
+            <p>
+                Hai, {{ customer.get('nama_user') }}!
+                Periksa dan perbarui informasi akun LittleJoy kamu.
+            </p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {% if category == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="profile-card">
+
+            <div class="profile-avatar">
+                <i class="bi bi-person-heart"></i>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('store.customer_profile') }}">
+
+                <div class="profile-field">
+                    <label for="id_user">ID Pelanggan</label>
+                    <input
+                        type="text"
+                        id="id_user"
+                        value="{{ customer.get('id_user') }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label for="nama_user">Nama Lengkap</label>
+                    <input
+                        type="text"
+                        id="nama_user"
+                        name="nama_user"
+                        value="{{ customer.get('nama_user') or '' }}"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label for="email_user">Email</label>
+                    <input
+                        type="email"
+                        id="email_user"
+                        name="email_user"
+                        value="{{ customer.get('email_user') or '' }}"
+                        maxlength="255"
+                        required
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label for="no_telepon">Nomor Telepon</label>
+                    <input
+                        type="tel"
+                        id="no_telepon"
+                        name="no_telepon"
+                        value="{{ customer.get('no_telepon') or '' }}"
+                        maxlength="20"
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label for="alamat_user">Alamat</label>
+                    <textarea
+                        id="alamat_user"
+                        name="alamat_user"
+                        maxlength="1000"
+                    >{{ customer.get('alamat_user') or '' }}</textarea>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="submit" class="profile-button">
+                        <i class="bi bi-check2-circle"></i>
+                        Simpan Perubahan
+                    </button>
+
+                    <a href="{{ url_for('store.home') }}"
+                       class="profile-button secondary">
+                        Kembali ke Toko
+                    </a>
+                </div>
+
+            </form>
+
+            <form action="{{ url_for('auth.logout') }}"
+                  method="POST"
+                  class="logout-form"
+                  onsubmit="return confirm('Yakin ingin keluar dari akun?');">
+
+                <button type="submit" class="btn-logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Logout
+                </button>
+
+            </form>
+
+        </section>
+    </main>
+
+</body>
+</html>

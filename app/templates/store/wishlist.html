@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFF4DE">
+
+    <title>Wishlist Saya | LittleJoy</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    >
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+
+    <style>
+        /* =====================================
+           WISHLIST LITTLEJOY
+        ===================================== */
+
+        .wishlist-page {
+            min-height: 65vh;
+            padding: 48px 20px 72px;
+            background: #fffaf7;
+            color: #51423f;
+            font-family: "Nunito", sans-serif;
+        }
+
+        .wishlist-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+
+        .wishlist-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .wishlist-eyebrow {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #bd8588;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .wishlist-header h1 {
+            margin: 0 0 10px;
+            color: #654e4b;
+            font-family: "Fraunces", serif;
+            font-size: clamp(26px, 4vw, 36px);
+            font-weight: 600;
+        }
+
+        .wishlist-header h1 span {
+            color: #d58f98;
+        }
+
+        .wishlist-header p {
+            margin: 0;
+            color: #95817d;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .wishlist-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 1px solid #ecd6d1;
+            border-radius: 999px;
+            color: #8c6664;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .wishlist-back:hover {
+            background: #fbece9;
+            transform: translateY(-1px);
+        }
+
+        /* JUMLAH PRODUK */
+
+        .wishlist-summary {
+            margin-bottom: 20px;
+            color: #9b817d;
+            font-size: 13px;
+        }
+
+        .wishlist-summary .bi-heart-fill {
+            margin-right: 5px;
+            color: #c77a8a;
+        }
+
+        /* GRID PRODUK */
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-items: stretch;
+            gap: 24px;
+        }
+
+        .wishlist-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid #f0e3df;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(112, 76, 67, .045);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .wishlist-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(112, 76, 67, .09);
+        }
+
+        /* GAMBAR PRODUK */
+
+        .wishlist-image-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            height: 220px;
+            padding: 12px;
+            box-sizing: border-box;
+            background: #fdf3ef;
+            text-decoration: none;
+        }
+
+        .wishlist-image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            transition: transform .3s ease;
+        }
+
+        .wishlist-card:hover .wishlist-image {
+            transform: scale(1.035);
+        }
+
+        .wishlist-image-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: #d2a5a1;
+        }
+
+        .wishlist-image-placeholder span {
+            font-size: 48px;
+        }
+
+        .wishlist-image-placeholder small {
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        /* INFORMASI PRODUK */
+
+        .wishlist-card-body {
+            flex: 1;
+            padding: 17px 17px 12px;
+        }
+
+        .wishlist-card-body h2 {
+            display: -webkit-box;
+            overflow: hidden;
+            min-height: 42px;
+            margin: 0 0 9px;
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.5;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .wishlist-card-body h2 a {
+            color: #604b48;
+            text-decoration: none;
+        }
+
+        .wishlist-card-body h2 a:hover {
+            color: #bd8588;
+        }
+
+        .wishlist-price {
+            min-height: 22px;
+            margin: 0;
+            color: #bd777d;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        /* AKSI KARTU */
+
+        .wishlist-card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 0 17px 17px;
+            margin-top: auto;
+        }
+
+        .wishlist-card-actions form {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Tombol lihat produk */
+
+        .wishlist-detail-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            min-height: 44px;
+            box-sizing: border-box;
+            padding: 12px 15px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: #f6e3e0;
+            color: #805d59;
+            font-family: "Nunito", sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .wishlist-detail-button:hover {
+            background: #efd1ce;
+            transform: translateY(-1px);
+        }
+
+        .wishlist-detail-button span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tombol hapus */
+
+        .wishlist-card-actions .wishlist-remove-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 42px;
+            box-sizing: border-box;
+            padding: 10px 15px;
+            border: 1px solid #f0d1d3;
+            border-radius: 10px;
+            background: #fff5f4;
+            color: #b36570;
+            font-family: "Nunito", sans-serif;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.4;
+            cursor: pointer;
+            box-shadow: none;
+            transition:
+                background .2s ease,
+                color .2s ease,
+                border-color .2s ease,
+                transform .2s ease;
+        }
+
+        .wishlist-card-actions .wishlist-remove-button:hover {
+            background: #bd6c80;
+            color: #fff;
+            border-color: #bd6c80;
+            transform: translateY(-1px);
+        }
+
+        .wishlist-card-actions .wishlist-remove-button:focus-visible,
+        .wishlist-detail-button:focus-visible,
+        .wishlist-back:focus-visible {
+            outline: 3px solid #e8b0b9;
+            outline-offset: 2px;
+        }
+
+        /* WISHLIST KOSONG */
+
+        .wishlist-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 65px 20px;
+            border: 1px dashed #e9d4cf;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, .7);
+            text-align: center;
+        }
+
+        .wishlist-empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 86px;
+            height: 86px;
+            margin-bottom: 22px;
+            border-radius: 50%;
+            background: #f8e8e4;
+            color: #c88e91;
+            font-size: 48px;
+        }
+
+        .wishlist-empty h2 {
+            margin: 0 0 12px;
+            color: #654e4b;
+            font-family: "Fraunces", serif;
+            font-size: 23px;
+            font-weight: 600;
+        }
+
+        .wishlist-empty p {
+            max-width: 430px;
+            margin: 0 0 24px;
+            color: #95817d;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .wishlist-shop-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-width: 180px;
+            padding: 13px 22px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: #eac9c5;
+            color: #805d59;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .wishlist-shop-button:hover {
+            background: #efd1ce;
+            transform: translateY(-1px);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 992px) {
+
+            .wishlist-image-link {
+                height: 200px;
+            }
+
+            .wishlist-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 18px;
+            }
+        }
+
+        @media (max-width: 640px) {
+
+            .wishlist-image-link {
+                height: 155px;
+                padding: 8px;
+            }
+
+            .wishlist-page {
+                padding: 30px 15px 48px;
+            }
+
+            .wishlist-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .wishlist-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .wishlist-card {
+                border-radius: 13px;
+            }
+
+            .wishlist-card-body {
+                padding: 12px 12px 10px;
+            }
+
+            .wishlist-card-body h2 {
+                min-height: 39px;
+                font-size: 13px;
+            }
+
+            .wishlist-price {
+                font-size: 13px;
+            }
+
+            .wishlist-card-actions {
+                gap: 8px;
+                padding: 0 12px 12px;
+            }
+
+            .wishlist-card-actions .wishlist-detail-button,
+            .wishlist-card-actions .wishlist-remove-button {
+                min-height: 40px;
+                padding: 9px 10px;
+                font-size: 12px;
+            }
+
+            .wishlist-empty {
+                padding: 45px 18px;
+            }
+
+            .wishlist-empty h2 {
+                font-size: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .wishlist-card,
+            .wishlist-image,
+            .wishlist-detail-button,
+            .wishlist-remove-button,
+            .wishlist-back,
+            .wishlist-shop-button {
+                transition: none;
+            }
+
+            .wishlist-card:hover,
+            .wishlist-card:hover .wishlist-image,
+            .wishlist-detail-button:hover,
+            .wishlist-remove-button:hover,
+            .wishlist-back:hover,
+            .wishlist-shop-button:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER LITTLEJOY -->
+    {% include "store/partials/header.html" %}
+
+    <main class="wishlist-page">
+        <div class="wishlist-container">
+
+            <!-- HEADER WISHLIST -->
+            <div class="wishlist-header">
+                <div>
+                    <span class="wishlist-eyebrow">
+                        KOLEKSI FAVORITMU
+                    </span>
+
+                    <h1>Wishlist Saya <span>♡</span></h1>
+
+                    <p>
+                        Simpan produk yang kamu suka dan temukan kembali kapan saja.
+                    </p>
+                </div>
+
+                <a
+                    href="{{ url_for('store.home') }}"
+                    class="wishlist-back"
+                >
+                    <i class="bi bi-arrow-left"></i>
+                    Lanjut Belanja
+                </a>
+            </div>
+
+            <!-- DAFTAR WISHLIST -->
+            {% if wishlist_items %}
+
+                <div class="wishlist-summary">
+                    <i class="bi bi-heart-fill"></i>
+                    {{ wishlist_items|length }} produk tersimpan
+                </div>
+
+                <div class="wishlist-grid">
+
+                    {% for item in wishlist_items %}
+
+                        <article class="wishlist-card">
+
+                            <!-- GAMBAR PRODUK -->
+                            <a
+                                href="{{ url_for(
+                                    'store.product_detail',
+                                    slug=item.get('slug_produk') or item.get('id_produk')
+                                ) }}"
+                                class="wishlist-image-link"
+                                aria-label="Lihat {{ item.get('nama_produk', 'produk') }}"
+                            >
+
+                                {% if item.get('gambar_toko') %}
+
+                                    <img
+                                        src="{{ item.get('gambar_toko') }}"
+                                        alt="{{ item.get('nama_produk', 'Produk LittleJoy') }}"
+                                        class="wishlist-image"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <div class="wishlist-image-placeholder">
+                                        <span>
+                                            <i class="bi bi-image"></i>
+                                        </span>
+                                        <small>LITTLEJOY</small>
+                                    </div>
+
+                                {% endif %}
+
+                            </a>
+
+                            <!-- INFORMASI PRODUK -->
+                            <div class="wishlist-card-body">
+
+                                <h2>
+                                    <a
+                                        href="{{ url_for(
+                                            'store.product_detail',
+                                            slug=item.get('slug_produk') or item.get('id_produk')
+                                        ) }}"
+                                    >
+                                        {{ item.get('nama_produk', 'Produk LittleJoy') }}
+                                    </a>
+                                </h2>
+
+                                <p class="wishlist-price">
+                                    {% if item.get('harga_produk') is not none %}
+                                        Rp {{ "{:,.0f}".format(item.get('harga_produk')|float).replace(",", ".") }}
+                                    {% else %}
+                                        Harga belum tersedia
+                                    {% endif %}
+                                </p>
+
+                            </div>
+
+                            <!-- TOMBOL AKSI -->
+                            <div class="wishlist-card-actions">
+
+                                <a
+                                    href="{{ url_for(
+                                        'store.product_detail',
+                                        slug=item.get('slug_produk') or item.get('id_produk')
+                                    ) }}"
+                                    class="wishlist-detail-button"
+                                >
+                                    <span>
+                                        <i class="bi bi-eye"></i>
+                                        Lihat Produk
+                                    </span>
+
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'store.remove_from_wishlist',
+                                        id_produk=item.get('id_produk')
+                                    ) }}"
+                                    onsubmit="return confirm('Hapus produk ini dari wishlist?');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="wishlist-remove-button"
+                                        aria-label="Hapus {{ item.get('nama_produk', 'produk') }} dari wishlist"
+                                        title="Hapus dari wishlist"
+                                    >
+                                        <i class="bi bi-trash3"></i>
+                                        Hapus
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <!-- TAMPILAN KETIKA WISHLIST KOSONG -->
+                <div class="wishlist-empty">
+
+                    <div class="wishlist-empty-icon">
+                        <i class="bi bi-heart"></i>
+                    </div>
+
+                    <h2>Belum Ada Produk Favorit</h2>
+
+                    <p>
+                        Yuk, temukan produk LittleJoy yang kamu suka
+                        dan simpan di wishlist agar mudah ditemukan lagi.
+                    </p>
+
+                    <a
+                        href="{{ url_for('store.home') }}"
+                        class="wishlist-shop-button"
+                    >
+                        Jelajahi Produk
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+    </main>
+
+    <!-- FOOTER LITTLEJOY -->
+    {% include "store/partials/footer.html" %}
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+<header class="site-header" id="site-header">
+
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span>
+                <i class="bi bi-balloon-heart"></i>
+                Little things, big happiness
+            </span>
+
+            <div class="topbar-links">
+                <a href="#">
+                    <i class="bi bi-geo-alt"></i> Toko kami
+                </a>
+
+                <a href="#">
+                    <i class="bi bi-chat-heart"></i> Bantuan
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container header-main">
+
+        <a href="{{ url_for('store.home') }}"
+           class="brand"
+           aria-label="LittleJoy, ke beranda">
+
+            <span class="brand-icon">
+                <i class="bi bi-balloon-heart-fill"></i>
+            </span>
+
+            <span class="brand-name">LittleJoy</span>
+        </a>
+
+        <form class="search-form"
+              action="{{ url_for('store.home') }}#produk"
+              method="get"
+              role="search">
+
+            <input type="search"
+                   name="q"
+                   value="{{ search_query }}"
+                   placeholder="Cari baju bayi, mainan, perlengkapan..."
+                   aria-label="Cari produk">
+
+            <button type="submit" aria-label="Cari">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+
+        <div class="header-actions">
+
+
+            <!-- PROFIL PELANGGAN / DASHBOARD ADMIN -->
+            <a
+                href="{% if not session.get('user_id') %}{{ url_for('auth.login') }}{% elif session.get('user_role') == 'admin' %}{{ url_for('admin.dashboard') }}{% else %}{{ url_for('store.customer_profile') }}{% endif %}"
+                aria-label="Profil Saya"
+                title="Profil Saya"
+            >
+                <i class="bi bi-person"></i>
+            </a>
+
+            <!-- RIWAYAT PESANAN -->
+            <a href="{{ url_for('store.order_history') }}"
+               aria-label="Riwayat Pesanan"
+               title="Riwayat Pesanan"
+               class="order-history-header-link">
+                <i class="bi bi-receipt"></i>
+            </a>
+
+            <!-- WISHLIST -->
+            <a href="{{ url_for('store.wishlist') }}"
+               aria-label="Wishlist"
+               class="wishlist-header-link">
+                <i class="bi bi-heart"></i>
+            </a>
+
+            <!-- KERANJANG -->
+            <a href="{{ url_for('store.cart') }}"
+               aria-label="Keranjang"
+               class="cart-link">
+                <i class="bi bi-bag"></i>
+                <span class="cart-badge">
+                    {{ cart_count|default(0) }}
+                </span>
+            </a>
+
+        </div>
+
+    </div>
+
+    <nav class="main-nav" aria-label="Menu utama">
+        <div class="container main-nav-inner">
+
+            <a href="{{ url_for('store.home') }}">Beranda</a>
+
+            <div class="nav-category-wrapper">
+
+                <a href="#kategori" class="nav-category-link">
+                    Kategori
+                    <i class="bi bi-chevron-down"></i>
+                </a>
+
+                <div class="mega-menu">
+                    <div class="mega-menu-inner">
+
+                        <div class="mega-menu-heading">
+                            <span class="mega-menu-eyebrow">
+                                JELAJAHI LITTLEJOY
+                            </span>
+
+                            <h2>Temukan kebutuhan si kecil</h2>
+
+                            <p>
+                                Pilihan penuh cinta untuk setiap tahap
+                                tumbuh kembang.
+                            </p>
+
+                            <a href="#kategori" class="mega-menu-all">
+                                Lihat semua kategori
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="mega-menu-categories">
+
+                            {% for category in categories %}
+                                {% set cat_id = category.get('id_kategori') %}
+                                {% set cat_name = category.get('nama_kategori', 'Kategori') %}
+                                {% set cat_key = cat_name|lower %}
+
+                                {% if 'pakaian' in cat_key or 'baju' in cat_key %}
+                                    {% set cat_icon = 'bi-handbag' %}
+                                {% elif 'makan' in cat_key or 'minum' in cat_key %}
+                                    {% set cat_icon = 'bi-cup-straw' %}
+                                {% elif 'perawatan' in cat_key or 'mandi' in cat_key %}
+                                    {% set cat_icon = 'bi-droplet-half' %}
+                                {% elif 'stroller' in cat_key or 'bepergian' in cat_key %}
+                                    {% set cat_icon = 'bi-truck' %}
+                                {% elif 'tidur' in cat_key or 'kamar' in cat_key %}
+                                    {% set cat_icon = 'bi-moon-stars' %}
+                                {% elif 'mainan' in cat_key or 'edukasi' in cat_key %}
+                                    {% set cat_icon = 'bi-puzzle' %}
+                                {% else %}
+                                    {% set cat_icon = 'bi-balloon-heart' %}
+                                {% endif %}
+
+                                <a class="mega-menu-item"
+                                   href="{{ url_for('store.home', kategori=cat_id) }}#produk">
+
+                                    <span class="mega-menu-icon">
+                                        <i class="bi {{ cat_icon }}"></i>
+                                    </span>
+
+                                    <span class="mega-menu-item-text">
+                                        <strong>{{ cat_name }}</strong>
+                                        <small>Jelajahi koleksi</small>
+                                    </span>
+
+                                    <i class="bi bi-chevron-right mega-menu-arrow"></i>
+                                </a>
+
+                            {% else %}
+                                <p class="mega-menu-empty">
+                                    Kategori belum tersedia.
+                                </p>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="mega-menu-promo">
+
+                            <span class="mega-menu-promo-icon">
+                                <i class="bi bi-balloon-heart-fill"></i>
+                            </span>
+
+                            <h3>Hal kecil, kebahagiaan besar.</h3>
+
+                            <p>
+                                Temukan pilihan istimewa untuk keluarga.
+                            </p>
+
+                            <a href="#produk">
+                                Temukan favoritmu
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <a href="#produk">Semua produk</a>
+            <a href="#produk">Produk terbaru</a>
+            <a href="#promo" class="nav-promo">Promo</a>
+
+        </div>
+    </nav>
+
+</header>

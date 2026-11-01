@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Riwayat Pesanan | LittleJoy</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fffaf7;
+            color: #654b49;
+            font-family: Arial, sans-serif;
+        }
+
+        .history-page {
+            width: min(1000px, 92%);
+            margin: 48px auto 70px;
+        }
+
+        .history-heading {
+            margin-bottom: 25px;
+        }
+
+        .history-heading h1 {
+            margin: 0 0 10px;
+            color: #805b62;
+            font-size: 32px;
+        }
+
+        .history-heading p {
+            color: #927d78;
+            line-height: 1.7;
+        }
+
+        .history-card {
+            margin-bottom: 18px;
+            padding: 24px;
+            border: 1px solid #f0dfd9;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 25px rgba(125, 83, 87, .06);
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .order-code {
+            color: #805b62;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .order-date {
+            margin-top: 7px;
+            color: #927d78;
+            font-size: 13px;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #fff0d9;
+            color: #8a611d;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .order-info {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            padding: 18px 0;
+            border-top: 1px solid #f2e6e1;
+            border-bottom: 1px solid #f2e6e1;
+        }
+
+        .info-label {
+            margin-bottom: 7px;
+            color: #927d78;
+            font-size: 12px;
+        }
+
+        .info-value {
+            color: #654b49;
+            font-size: 14px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .order-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .total-label {
+            color: #927d78;
+            font-size: 13px;
+        }
+
+        .total-value {
+            margin-top: 5px;
+            color: #a76575;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .history-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 999px;
+            background: #b77d86;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .history-button:hover {
+            background: #9f6570;
+        }
+
+        .empty-state {
+            padding: 45px 20px;
+            border: 1px dashed #e8d8d3;
+            border-radius: 18px;
+            background: #fff;
+            text-align: center;
+        }
+
+        .empty-state i {
+            color: #b77d86;
+            font-size: 42px;
+        }
+
+        .empty-state h2 {
+            color: #805b62;
+        }
+
+        .empty-state p {
+            color: #927d78;
+            line-height: 1.7;
+        }
+
+        .flash-message {
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border-radius: 10px;
+            background: #e9f7ec;
+            color: #28643a;
+            line-height: 1.5;
+        }
+
+        .flash-message.error {
+            background: #fdeaea;
+            color: #9d3333;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #805b62;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #a76575;
+        }
+
+        @media (max-width: 600px) {
+            .history-page {
+                margin-top: 30px;
+            }
+
+            .history-heading h1 {
+                font-size: 27px;
+            }
+
+            .history-card {
+                padding: 18px;
+            }
+
+            .order-info {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .order-bottom {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .history-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="history-page">
+
+        <a href="{{ url_for('store.home') }}" class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Kembali ke Toko
+        </a>
+
+        <header class="history-heading">
+            <h1>Riwayat Pesanan</h1>
+            <p>Lihat pesanan dan status pembayaran kamu di LittleJoy.</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {% if category == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if orders %}
+            {% for order in orders %}
+                <section class="history-card">
+
+                    <div class="order-top">
+                        <div>
+                            <div class="order-code">
+                                {{ order.get('kode_pesanan') or ('Pesanan #' ~ order.get('id_pesanan')) }}
+                            </div>
+
+                            <div class="order-date">
+                                {{ order.get('tanggal_pesanan').strftime('%d-%m-%Y %H:%M') if order.get('tanggal_pesanan') else '-' }}
+                            </div>
+                        </div>
+
+                        <span class="order-status">
+                            {{ (order.get('status_pesanan') or 'Belum ada status')|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+
+                    <div class="order-info">
+
+                        <div>
+                            <div class="info-label">Metode Pembayaran</div>
+                            <div class="info-value">
+                                {{ (order.get('metode_pembayaran') or '-')|replace('_', ' ')|title }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="info-label">Status Pembayaran</div>
+                            <div class="info-value">
+                                {{ (order.get('status_pembayaran') or '-')|replace('_', ' ')|title }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="info-label">Nomor Resi</div>
+                            <div class="info-value">
+                                {{ order.get('no_resi') or 'Belum tersedia' }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="order-bottom">
+
+                        <div>
+                            <div class="total-label">Total Pesanan</div>
+                            <div class="total-value">
+                                Rp {{ "{:,.0f}".format(order.get('total_harga') or 0) }}
+                            </div>
+                        </div>
+
+                        <a href="{{ url_for('store.order_detail', id_pesanan=order.get('id_pesanan')) }}"
+                           class="history-button">
+                            <i class="bi bi-receipt"></i>
+                            Detail Pesanan
+                        </a>
+
+                    </div>
+
+                </section>
+            {% endfor %}
+
+        {% else %}
+            <section class="empty-state">
+                <i class="bi bi-bag-heart"></i>
+
+                <h2>Belum Ada Pesanan</h2>
+
+                <p>
+                    Kamu belum memiliki pesanan di LittleJoy.
+                    Yuk, temukan produk favorit si kecil!
+                </p>
+
+                <a href="{{ url_for('store.home') }}" class="history-button">
+                    <i class="bi bi-shop"></i>
+                    Mulai Belanja
+                </a>
+            </section>
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

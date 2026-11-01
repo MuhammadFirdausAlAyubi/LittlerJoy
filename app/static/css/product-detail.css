@@ -1,0 +1,1468 @@
+/* =========================================
+   LITTLEJOY - PRODUCT DETAIL
+   Tema: pastel pink, cream, warm neutral
+========================================= */
+
+.detail-header {
+    background: #fffaf5;
+    border-bottom: 1px solid #f2e4df;
+}
+
+.detail-header-inner {
+    max-width: 1240px;
+    min-height: 76px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.detail-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #754653;
+    text-decoration: none;
+    font-family: "Fraunces", serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.detail-brand-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    color: #fff;
+    background: #d98c9c;
+    font-size: 20px;
+}
+
+.back-shop {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #775b60;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.back-shop:hover {
+    color: #b75e78;
+}
+
+.detail-page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 26px 24px 72px;
+    color: #49373b;
+    font-family: "Nunito", sans-serif;
+}
+
+.detail-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+    color: #9b8588;
+    font-size: 13px;
+}
+
+.detail-breadcrumb a {
+    color: #916c75;
+    text-decoration: none;
+}
+
+.detail-breadcrumb a:hover {
+    color: #c16e86;
+}
+
+.detail-breadcrumb i {
+    font-size: 10px;
+    color: #c7a8ae;
+}
+
+.detail-breadcrumb span {
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
+    align-items: start;
+    gap: 52px;
+}
+
+.detail-gallery {
+    min-width: 0;
+}
+
+.detail-main-image {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 4 / 4.35;
+    border: 1px solid #f0e5df;
+    border-radius: 27px;
+    background:
+        radial-gradient(circle at 15% 15%, #fffdf6 0, transparent 35%),
+        linear-gradient(145deg, #fff4e8, #fce8e8);
+}
+
+.detail-main-image > img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.detail-image-label {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 100px;
+    background: rgba(255, 250, 245, .93);
+    color: #986776;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 4px 16px rgba(106, 65, 72, .06);
+}
+
+.detail-image-label i {
+    color: #d98c9c;
+}
+
+.detail-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #a9898d;
+    font-size: 14px;
+}
+
+.detail-image-placeholder i {
+    font-size: 54px;
+    opacity: .6;
+}
+
+.detail-thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.detail-thumbnail {
+    width: 82px;
+    height: 88px;
+    padding: 4px;
+    overflow: hidden;
+    border: 1px solid #eddfda;
+    border-radius: 15px;
+    background: #fffaf5;
+    cursor: pointer;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.detail-thumbnail:hover {
+    transform: translateY(-2px);
+    border-color: #d98c9c;
+}
+
+.detail-thumbnail.active {
+    border: 2px solid #d98c9c;
+    background: #fff1f3;
+}
+
+.detail-thumbnail img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.detail-information {
+    padding-top: 8px;
+}
+
+.detail-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 100px;
+    background: #fff0f1;
+    color: #a65f73;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.detail-information h1 {
+    margin: 18px 0 12px;
+    color: #5c3c44;
+    font-family: "Fraunces", serif;
+    font-size: clamp(30px, 3vw, 43px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.7px;
+    overflow-wrap: anywhere;
+}
+
+.detail-intro {
+    max-width: 520px;
+    margin: 0;
+    color: #897579;
+    font-size: 15px;
+    line-height: 1.85;
+}
+
+.detail-price-card {
+    margin-top: 26px;
+    padding: 20px 22px;
+    border: 1px solid #f2dfdc;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #fff6ef, #fff0f3);
+}
+
+.detail-price-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #9b777d;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.detail-price {
+    color: #9e526a;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.detail-price-unavailable {
+    font-size: 19px;
+}
+
+.detail-discount {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #f9dce1;
+    color: #984f64;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.detail-divider {
+    height: 1px;
+    margin: 25px 0;
+    background: #f0e5e0;
+}
+
+.detail-description h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 12px;
+    color: #63474d;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.detail-description h2 i {
+    color: #c77e91;
+}
+
+.detail-description p {
+    margin: 0;
+    color: #847277;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.detail-highlights {
+    display: grid;
+    gap: 15px;
+}
+
+.detail-highlight {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.highlight-icon {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: #fff0f0;
+    color: #b66c80;
+    font-size: 18px;
+}
+
+.detail-highlight div {
+    display: grid;
+    gap: 3px;
+}
+
+.detail-highlight strong {
+    color: #65484e;
+    font-size: 13px;
+}
+
+.detail-highlight div span {
+    color: #9b8588;
+    font-size: 12px;
+}
+
+.detail-back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 51px;
+    margin-top: 27px;
+    padding: 13px 18px;
+    border: 1px solid #d98c9c;
+    border-radius: 14px;
+    color: #a75d73;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.detail-back-button:hover {
+    transform: translateY(-2px);
+    color: #fff;
+    background: #d98c9c;
+}
+
+.product-specifications {
+    margin-top: 78px;
+    padding: 38px;
+    border: 1px solid #f0e3dc;
+    border-radius: 27px;
+    background: #fffaf5;
+}
+
+.specification-heading {
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.specification-eyebrow {
+    color: #b77c88;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.specification-heading h2 {
+    margin: 10px 0 8px;
+    color: #63444b;
+    font-family: "Fraunces", serif;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 600;
+}
+
+.specification-heading p {
+    margin: 0;
+    color: #9b8588;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.specification-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.specification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #f0e5df;
+    border-radius: 17px;
+    background: #fff;
+}
+
+.specification-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #fff0f1;
+    color: #b66c80;
+    font-size: 18px;
+}
+
+.specification-item > div {
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.specification-label {
+    color: #a18b8e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.specification-item strong {
+    color: #62464c;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.detail-closing {
+    margin-top: 60px;
+    padding: 40px 20px;
+    border-radius: 26px;
+    background: linear-gradient(120deg, #fff0f1, #fff5e6);
+    text-align: center;
+}
+
+.closing-heart {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    background: #fff;
+    color: #d98c9c;
+    font-size: 24px;
+}
+
+.detail-closing h2 {
+    margin: 0 0 10px;
+    color: #704b54;
+    font-family: "Fraunces", serif;
+    font-size: clamp(23px, 3vw, 32px);
+    font-weight: 600;
+}
+
+.detail-closing p {
+    margin: 0 0 20px;
+    color: #987d82;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.detail-closing > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 45px;
+    padding: 12px 20px;
+    border-radius: 13px;
+    background: #d98c9c;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.detail-closing > a:hover {
+    transform: translateY(-2px);
+    background: #bd7186;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .detail-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .product-specifications {
+        padding: 28px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+    .detail-header-inner {
+        min-height: 65px;
+        padding: 12px 17px;
+    }
+
+    .detail-brand {
+        font-size: 23px;
+    }
+
+    .detail-brand-icon {
+        width: 37px;
+        height: 37px;
+        border-radius: 12px;
+        font-size: 18px;
+    }
+
+    .back-shop {
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .detail-page {
+        padding: 20px 16px 48px;
+    }
+
+    .detail-breadcrumb {
+        gap: 7px;
+        margin-bottom: 20px;
+        font-size: 11px;
+    }
+
+    .detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .detail-main-image {
+        aspect-ratio: 1 / 1;
+        border-radius: 21px;
+    }
+
+    .detail-thumbnail {
+        width: 67px;
+        height: 72px;
+        border-radius: 12px;
+    }
+
+    .detail-information {
+        padding-top: 0;
+    }
+
+    .detail-information h1 {
+        margin-top: 14px;
+        font-size: 32px;
+    }
+
+    .detail-intro {
+        font-size: 14px;
+    }
+
+    .detail-price-card {
+        margin-top: 20px;
+        padding: 18px;
+        border-radius: 17px;
+    }
+
+    .detail-divider {
+        margin: 21px 0;
+    }
+
+    .product-specifications {
+        margin-top: 48px;
+        padding: 24px 16px;
+        border-radius: 21px;
+    }
+
+    .specification-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 11px;
+    }
+
+    .specification-item {
+        padding: 15px;
+    }
+
+    .detail-closing {
+        margin-top: 38px;
+        padding: 32px 18px;
+        border-radius: 21px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-thumbnail,
+    .detail-back-button,
+    .detail-closing > a,
+    .back-shop {
+        transition: none;
+    }
+}
+
+/* =========================================
+   LITTLEJOY - DETAIL PRODUCT FINAL FIX
+========================================= */
+
+/* Gunakan lebar layar secara proporsional */
+.detail-page {
+    max-width: 1440px;
+    padding: 14px 28px 28px;
+}
+
+.detail-breadcrumb {
+    margin-bottom: 12px;
+}
+
+/* Layout utama */
+.detail-layout {
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    align-items: start;
+    gap: 30px;
+}
+
+/* Kotak gambar lebih kecil dan tidak terlalu tinggi */
+.detail-main-image {
+    width: 100%;
+    height: min(65vh, 470px);
+    min-height: 300px;
+    max-height: 470px;
+    aspect-ratio: auto;
+    border-radius: 20px;
+}
+
+.detail-main-image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Informasi produk lebih padat */
+.detail-information {
+    padding-top: 0;
+}
+
+.detail-information h1 {
+    margin: 10px 0 8px;
+    font-size: clamp(27px, 2.4vw, 35px);
+    line-height: 1.18;
+}
+
+.detail-intro {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.detail-price-card {
+    margin-top: 14px;
+    padding: 13px 17px;
+    border-radius: 15px;
+}
+
+.detail-price {
+    font-size: clamp(24px, 2.2vw, 30px);
+}
+
+.detail-divider {
+    margin: 13px 0;
+}
+
+.detail-description h2 {
+    margin-bottom: 6px;
+    font-size: 15px;
+}
+
+.detail-description p {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.detail-highlights {
+    gap: 9px;
+}
+
+.detail-highlight {
+    gap: 10px;
+}
+
+.highlight-icon {
+    width: 35px;
+    height: 35px;
+    flex-basis: 35px;
+    border-radius: 11px;
+}
+
+/* Area tombol: hanya satu tombol kembali */
+.detail-action-area {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.detail-action-area .detail-back-button,
+.detail-action-area .detail-wishlist-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 15px;
+    border-radius: 12px;
+    font-family: "Nunito", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background .2s ease,
+                border-color .2s ease,
+                color .2s ease,
+                transform .2s ease;
+}
+
+/* Tombol kembali */
+.detail-action-area .detail-back-button {
+    gap: 8px;
+    border: 1px solid #e7a0ae;
+    background: #fff;
+    color: #a75d73;
+    text-decoration: none;
+}
+
+.detail-action-area .detail-back-button:hover {
+    background: #fff0f2;
+    border-color: #d98c9c;
+}
+
+/* Wishlist: jangan tampil seperti tombol default browser */
+.detail-action-area .detail-wishlist-button {
+    appearance: none;
+    -webkit-appearance: none;
+    gap: 9px;
+    border: 1px solid #e8cbd0;
+    background: #fffaf5;
+    color: #a75d73;
+    box-shadow: none;
+}
+
+.detail-action-area .detail-wishlist-button:hover {
+    background: #fff0f2;
+    border-color: #d98c9c;
+}
+
+.detail-action-area .detail-wishlist-button .detail-wishlist-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 9px;
+    background: #fff0f1;
+    color: #c8788d;
+    font-size: 16px;
+}
+
+.detail-action-area .detail-wishlist-button.is-active {
+    background: #fff0f2;
+    border-color: #d98c9c;
+    color: #a4516b;
+}
+
+.detail-action-area .detail-wishlist-button.is-active
+.detail-wishlist-icon {
+    background: #d98c9c;
+    color: #fff;
+}
+
+/* Sembunyikan tombol kembali yang berada di luar action area
+   jika ada versi lama yang masih terduplikasi.
+   Jangan sembunyikan tombol di bagian penutup halaman. */
+.detail-information > .detail-back-button {
+    display: none;
+}
+
+/* Bagian spesifikasi tetap rapi di bawah detail */
+.product-specifications {
+    margin-top: 28px;
+    padding: 24px;
+}
+
+.specification-heading {
+    margin-bottom: 18px;
+}
+
+.specification-grid {
+    gap: 10px;
+}
+
+.specification-item {
+    padding: 13px;
+}
+
+.detail-closing {
+    margin-top: 26px;
+    padding: 26px 18px;
+}
+
+/* Laptop */
+@media (min-width: 901px) and (max-height: 800px) {
+    .detail-page {
+        padding-top: 10px;
+    }
+
+    .detail-main-image {
+        height: min(62vh, 410px);
+        min-height: 280px;
+    }
+
+    .detail-information h1 {
+        font-size: clamp(25px, 2.2vw, 32px);
+    }
+
+    .detail-price-card {
+        margin-top: 11px;
+        padding: 11px 15px;
+    }
+
+    .detail-divider {
+        margin: 11px 0;
+    }
+
+    .detail-action-area {
+        margin-top: 12px;
+        gap: 8px;
+    }
+
+    .detail-action-area .detail-back-button,
+    .detail-action-area .detail-wishlist-button {
+        min-height: 40px;
+        padding: 8px 12px;
+    }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .detail-page {
+        padding: 18px 22px 32px;
+    }
+
+    .detail-layout {
+        gap: 22px;
+    }
+
+    .detail-main-image {
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        aspect-ratio: 1 / 1;
+    }
+}
+
+/* HP */
+@media (max-width: 650px) {
+    .detail-page {
+        padding: 16px 15px 28px;
+    }
+
+    .detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .detail-main-image {
+        aspect-ratio: 1 / 1;
+        height: auto;
+        min-height: 0;
+        border-radius: 18px;
+    }
+
+    .detail-information h1 {
+        font-size: 29px;
+    }
+
+    .product-specifications {
+        margin-top: 28px;
+        padding: 19px 14px;
+    }
+
+    .specification-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* =========================================
+   TOMBOL AKSI PRODUK - TEMA LITTLEJOY
+   ========================================= */
+
+.detail-action-area .detail-cart-button,
+.detail-action-area .detail-checkout-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 13px 20px;
+    border-radius: 14px;
+
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+
+    cursor: pointer;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+/* Tombol tambah ke keranjang */
+.detail-action-area .detail-cart-button {
+    color: #A95F70;
+    background: #FFF0F1;
+    border: 1.5px solid #F3C5CD;
+    box-shadow: 0 4px 10px rgba(201, 123, 141, 0.08);
+}
+
+.detail-action-area .detail-cart-button i {
+    font-size: 18px;
+}
+
+.detail-action-area .detail-cart-button:hover {
+    color: #FFFFFF;
+    background: #D98FA0;
+    border-color: #D98FA0;
+    box-shadow: 0 6px 14px rgba(201, 123, 141, 0.18);
+    transform: translateY(-2px);
+}
+
+/* Tombol checkout */
+.detail-action-area .detail-checkout-button {
+    color: #FFFFFF;
+    background: #B87983;
+    border: 1.5px solid #B87983;
+    box-shadow: 0 4px 10px rgba(157, 100, 111, 0.12);
+}
+
+.detail-action-area .detail-checkout-button i {
+    font-size: 18px;
+}
+
+.detail-action-area .detail-checkout-button:hover {
+    color: #FFFFFF;
+    background: #9F626D;
+    border-color: #9F626D;
+    box-shadow: 0 6px 14px rgba(157, 100, 111, 0.2);
+    transform: translateY(-2px);
+}
+
+/* Efek saat tombol ditekan */
+.detail-action-area .detail-cart-button:active,
+.detail-action-area .detail-checkout-button:active {
+    transform: translateY(0);
+}
+
+/* Fokus keyboard */
+.detail-action-area .detail-cart-button:focus-visible,
+.detail-action-area .detail-checkout-button:focus-visible {
+    outline: 3px solid #E8B4BE;
+    outline-offset: 3px;
+}
+
+/* Samakan jarak tombol */
+.detail-action-area {
+    gap: 12px;
+}
+
+@media (max-width: 480px) {
+    .detail-action-area .detail-cart-button,
+    .detail-action-area .detail-checkout-button {
+        min-height: 46px;
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+}
+
+.detail-action-area .detail-cart-form,
+.detail-action-area .detail-checkout-form {
+    display: block;
+    width: 100%;
+    margin: 0;
+}
+
+.detail-action-area .detail-cart-form button,
+.detail-action-area .detail-checkout-form button {
+    width: 100%;
+}
+
+.detail-quantity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 20px 0;
+    color: #68464d;
+    font-weight: 800;
+}
+
+.detail-quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #f0cbd1;
+    border-radius: 14px;
+    background: #fffaf6;
+}
+
+.detail-quantity-control .quantity-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    background: #fff0f2;
+    color: #b96d80;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.detail-quantity-control input {
+    width: 54px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #68464d;
+    text-align: center;
+    font: inherit;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.detail-quantity-control input::-webkit-inner-spin-button,
+.detail-quantity-control input::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.detail-quantity-control .quantity-btn:hover {
+    background: #f9dce2;
+}
+
+/* =========================================
+   LITTLEJOY - PERAPIAN VARIAN DAN WISHLIST
+   Tambahan tanpa mengubah styling sebelumnya
+   ========================================= */
+
+/* Dropdown pilihan varian */
+.detail-variant {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    margin: 16px 0;
+}
+
+.detail-variant label {
+    color: #68464d;
+    font-family: "Nunito", sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.detail-variant select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 11px 40px 11px 14px;
+    border: 1px solid #f0cbd1;
+    border-radius: 12px;
+    outline: none;
+    background-color: #fffaf6;
+    color: #68464d;
+    font-family: "Nunito", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.detail-variant select:focus {
+    border-color: #d98c9c;
+    box-shadow: 0 0 0 3px rgba(217, 140, 156, 0.15);
+}
+
+.detail-variant select option {
+    background: #fffaf6;
+    color: #68464d;
+}
+
+.variant-notice {
+    margin: 0;
+    color: #a75d73;
+    font-size: 12px;
+}
+
+/* Tombol wishlist */
+.detail-action-area .detail-wishlist-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 15px;
+    border: 1px solid #e8cbd0;
+    border-radius: 12px;
+    background: #fffaf5;
+    color: #a75d73;
+    font-family: "Nunito", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.detail-action-area .detail-wishlist-button i {
+    flex-shrink: 0;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.detail-action-area .detail-wishlist-button span {
+    display: inline;
+}
+
+.detail-action-area .detail-wishlist-button:hover {
+    background: #fff0f2;
+    border-color: #d98c9c;
+    color: #a4516b;
+}
+
+.detail-action-area .detail-wishlist-button[aria-pressed="true"],
+.detail-action-area .detail-wishlist-button.is-active {
+    background: #fff0f2;
+    border-color: #d98c9c;
+    color: #a4516b;
+}
+
+.detail-action-area .detail-wishlist-button:focus-visible {
+    outline: 3px solid #e8b4be;
+    outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+    .detail-variant {
+        margin: 14px 0;
+    }
+
+    .detail-variant select {
+        font-size: 12px;
+    }
+}
+
+/* Status tombol wishlist */
+.detail-wishlist-button {
+    transition: background-color .2s ease,
+                color .2s ease,
+                border-color .2s ease;
+}
+
+.detail-wishlist-button.is-in-wishlist {
+    color: #d9365b;
+    background-color: #fff0f3;
+    border-color: #d9365b;
+}
+
+.detail-wishlist-button.is-in-wishlist i {
+    color: #d9365b;
+}
+
+/* Wishlist: pertahankan posisi dan bentuk tombol */
+.detail-wishlist-form {
+    width: 100%;
+    margin: 0;
+}
+
+.detail-wishlist-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    margin: 0;
+    transform: none;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+/* Hati terisi merah saat produk sudah disimpan */
+.detail-wishlist-button.is-in-wishlist,
+.detail-wishlist-button.is-in-wishlist:hover {
+    color: #d9365b !important;
+    background-color: #fff0f3 !important;
+    border-color: #d9365b !important;
+}
+
+.detail-wishlist-button.is-in-wishlist i,
+.detail-wishlist-button.is-in-wishlist:hover i {
+    color: #d9365b !important;
+    -webkit-text-fill-color: #d9365b !important;
+}
+
+/* =========================================
+   ULASAN PRODUK - LITTLEJOY
+========================================= */
+
+.product-reviews {
+    width: 100%;
+    max-width: 1200px;
+    margin: 48px auto;
+    padding: 42px;
+    box-sizing: border-box;
+    background: #fffaf6;
+    border: 1px solid #f2dfd7;
+    border-radius: 28px;
+    color: #65474b;
+}
+
+.product-reviews .specification-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.product-reviews .specification-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #bd7183;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.product-reviews .specification-heading h2 {
+    margin: 0 0 12px;
+    color: #65474b;
+    font-size: clamp(28px, 3vw, 38px);
+}
+
+.product-reviews .specification-heading p {
+    margin: 0;
+    color: #987d80;
+    font-size: 15px;
+}
+
+/* Form ulasan */
+.product-reviews .review-form {
+    max-width: 720px;
+    margin: 0 auto 36px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #f1dfdc;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(101, 71, 75, 0.05);
+}
+
+.product-reviews .review-form label {
+    margin-top: 4px;
+    color: #65474b;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.product-reviews .review-form select,
+.product-reviews .review-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid #ead8d7;
+    border-radius: 12px;
+    background: #fffaf8;
+    color: #65474b;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.product-reviews .review-form select {
+    min-height: 48px;
+    cursor: pointer;
+}
+
+.product-reviews .review-form textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.product-reviews .review-form select:focus,
+.product-reviews .review-form textarea:focus {
+    border-color: #c47789;
+    box-shadow: 0 0 0 4px rgba(196, 119, 137, 0.12);
+}
+
+.product-reviews .review-form button {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 12px;
+    background: #a76272;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.product-reviews .review-form button:hover {
+    background: #8e4e60;
+    transform: translateY(-1px);
+}
+
+/* Daftar ulasan */
+.product-reviews .review-list {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.product-reviews .review-list > p {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 28px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px dashed #e8cecf;
+    border-radius: 16px;
+    color: #987d80;
+}
+
+.product-reviews .review-item {
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #f0e1de;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+}
+
+.product-reviews .review-item > strong {
+    display: block;
+    color: #65474b;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.product-reviews .review-stars {
+    margin: 0 0 12px;
+    color: #d6a044;
+    font-size: 21px;
+    letter-spacing: 3px;
+}
+
+.product-reviews .review-item > p:not(.review-stars) {
+    margin: 0 0 12px;
+    color: #796568;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.product-reviews .review-item small {
+    color: #a58d8f;
+    font-size: 12px;
+}
+
+/* Tampilan HP */
+@media (max-width: 700px) {
+    .product-reviews {
+        margin: 28px auto;
+        padding: 24px 16px;
+        border-radius: 20px;
+    }
+
+    .product-reviews .review-form {
+        padding: 20px 16px;
+    }
+
+    .product-reviews .review-form button {
+        width: 100%;
+    }
+
+    .product-reviews .review-list {
+        grid-template-columns: 1fr;
+    }
+}
+/* =========================================
+   LITTLEJOY - FIX GAMBAR DETAIL PRODUK
+   Memastikan gambar tampil utuh
+   ========================================= */
+
+/* Gambar utama halaman detail produk */
+.detail-main-image > img {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+}
+
+/* Thumbnail gambar produk */
+.detail-thumbnail img {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+}

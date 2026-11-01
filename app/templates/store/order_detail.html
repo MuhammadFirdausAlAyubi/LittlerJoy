@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detail Pesanan | LittleJoy</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fffaf7;
+            color: #654b49;
+            font-family: Arial, sans-serif;
+        }
+
+        .detail-page {
+            width: min(900px, 92%);
+            margin: 40px auto 70px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #805b62;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #a76575;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 10px;
+            color: #805b62;
+            font-size: 32px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #927d78;
+            line-height: 1.7;
+        }
+
+        .detail-card {
+            margin-bottom: 20px;
+            padding: 24px;
+            border: 1px solid #f0dfd9;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 8px 25px rgba(125, 83, 87, .06);
+        }
+
+        .detail-card h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #805b62;
+            font-size: 20px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .info-label {
+            margin-bottom: 7px;
+            color: #927d78;
+            font-size: 13px;
+        }
+
+        .info-value {
+            color: #654b49;
+            font-size: 14px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #fff0d9;
+            color: #8a611d;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .product-item {
+            padding: 18px 0;
+            border-bottom: 1px solid #f2e6e1;
+        }
+
+        .product-item:first-child {
+            padding-top: 0;
+        }
+
+        .product-item:last-child {
+            border-bottom: 0;
+        }
+
+        .product-name {
+            margin-bottom: 8px;
+            color: #805b62;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .product-meta {
+            color: #927d78;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .product-subtotal {
+            margin-top: 8px;
+            color: #a76575;
+            font-weight: 700;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .grand-total {
+            padding-top: 16px;
+            border-top: 1px solid #f0dfd9;
+            color: #a76575;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .address-text {
+            color: #654b49;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-items {
+            color: #927d78;
+            line-height: 1.7;
+        }
+
+        .flash-message {
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border-radius: 10px;
+            background: #e9f7ec;
+            color: #28643a;
+            line-height: 1.5;
+        }
+
+        .flash-message.error {
+            background: #fdeaea;
+            color: #9d3333;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: #b77d86;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            background: #9f6570;
+        }
+
+        @media (max-width: 600px) {
+            .detail-page {
+                margin-top: 28px;
+            }
+
+            .page-heading h1 {
+                font-size: 27px;
+            }
+
+            .detail-card {
+                padding: 18px;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .summary-row {
+                font-size: 13px;
+            }
+
+            .grand-total {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="detail-page">
+
+        <a href="{{ url_for('store.order_history') }}" class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Kembali ke Riwayat Pesanan
+        </a>
+
+        <header class="page-heading">
+            <h1>Detail Pesanan</h1>
+            <p>Informasi lengkap pesanan kamu di LittleJoy.</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {% if category == 'error' %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="detail-card">
+
+            <h2>
+                <i class="bi bi-receipt"></i>
+                Informasi Pesanan
+            </h2>
+
+            <div class="detail-grid">
+
+                <div>
+                    <div class="info-label">Kode Pesanan</div>
+                    <div class="info-value">
+                        {{ order.get('kode_pesanan') or ('Pesanan #' ~ order.get('id_pesanan')) }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Tanggal Pesanan</div>
+                    <div class="info-value">
+                        {{ order.get('tanggal_pesanan').strftime('%d-%m-%Y %H:%M') if order.get('tanggal_pesanan') else '-' }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Status Pesanan</div>
+                    <div>
+                        <span class="status">
+                            {{ (order.get('status_pesanan') or '-')|replace('_', ' ')|title }}
+                        </span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Status Pembayaran</div>
+                    <div class="info-value">
+                        {{ (order.get('status_pembayaran') or '-')|replace('_', ' ')|title }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Metode Pembayaran</div>
+                    <div class="info-value">
+                        {{ (order.get('metode_pembayaran') or '-')|replace('_', ' ')|title }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Kurir</div>
+                    <div class="info-value">
+                        {{ order.get('kurir') or '-' }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-label">Nomor Resi</div>
+                    <div class="info-value">
+                        {{ order.get('no_resi') or 'Belum tersedia' }}
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="detail-card">
+
+            <h2>
+                <i class="bi bi-bag-heart"></i>
+                Produk yang Dipesan
+            </h2>
+
+            {% if items %}
+                {% for item in items %}
+                    <div class="product-item">
+
+                        <div class="product-name">
+                            {{ item.get('nama_produk') or 'Produk' }}
+                        </div>
+
+                        <div class="product-meta">
+                            Varian: {{ item.get('label_varian') or 'Varian standar' }}<br>
+
+                            Jumlah:
+                            {{ item.get('jumlah_detail_pesanan') or 0 }}<br>
+
+                            Harga satuan:
+                            Rp {{ "{:,.0f}".format(item.get('harga_satuan') or 0) }}
+                        </div>
+
+                        <div class="product-subtotal">
+                            Subtotal:
+                            Rp {{ "{:,.0f}".format(item.get('subtotal') or 0) }}
+                        </div>
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-items">
+                    Belum ada rincian produk untuk pesanan ini.
+                </p>
+            {% endif %}
+
+            <div class="summary-row">
+                <span>Subtotal produk</span>
+                <span>
+                    Rp {{ "{:,.0f}".format((order.get('total_harga') or 0) - (order.get('ongkir') or 0)) }}
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span>Ongkos kirim</span>
+                <span>
+                    Rp {{ "{:,.0f}".format(order.get('ongkir') or 0) }}
+                </span>
+            </div>
+
+            <div class="summary-row grand-total">
+                <span>Total Pesanan</span>
+                <span>
+                    Rp {{ "{:,.0f}".format(order.get('total_harga') or 0) }}
+                </span>
+            </div>
+
+        </section>
+
+        <section class="detail-card">
+
+            <h2>
+                <i class="bi bi-geo-alt"></i>
+                Alamat Pengiriman
+            </h2>
+
+            <div class="address-text">{{ order.get('alamat_pengiriman_snapshot') or 'Alamat pengiriman belum tersedia.' }}</div>
+
+        </section>
+
+        <a href="{{ url_for('store.order_history') }}" class="back-button">
+            <i class="bi bi-arrow-left"></i>
+            Kembali ke Riwayat Pesanan
+        </a>
+
+    </main>
+
+</body>
+</html>
