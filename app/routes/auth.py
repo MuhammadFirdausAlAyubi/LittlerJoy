@@ -10,8 +10,10 @@ from flask import (
     session,
     flash,
 )
+
 from sqlalchemy import MetaData, Table, select, insert
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
+
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash,
@@ -23,6 +25,10 @@ from app.extensions import db
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
+# =========================================================
+# DATABASE
+# =========================================================
+
 def get_user_table():
     """Membaca struktur tabel tb_user dari database."""
     return Table(
@@ -32,9 +38,21 @@ def get_user_table():
     )
 
 
+# =========================================================
+# HELPER AUTENTIKASI
+# =========================================================
+
 def safe_next_url(target):
-    """Mencegah redirect ke situs eksternal."""
+    """
+    Memastikan redirect hanya menuju halaman internal.
+    Mencegah redirect ke situs eksternal.
+    """
+
     if not target:
+        return None
+
+    # Tolak karakter yang berpotensi memanipulasi URL.
+    if "\\" in target or "\r" in target or "\n" in target:
         return None
 
     parsed = urlparse(target)
@@ -50,44 +68,79 @@ def safe_next_url(target):
 
 def redirect_by_role(role):
     """Mengarahkan pengguna sesuai role akun."""
+
     if role == "admin":
         return redirect(url_for("admin.dashboard"))
 
     return redirect(url_for("store.home"))
 
 
+# =========================================================
+# REGISTRASI
+# =========================================================
+
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
+
     # Jika sudah login, arahkan sesuai role.
     if session.get("user_id"):
         return redirect_by_role(session.get("user_role"))
 
     if request.method == "POST":
-        nama = request.form.get("nama_user", "").strip()
-        email = request.form.get("email_user", "").strip().lower()
-        password = request.form.get("password_user", "")
-        konfirmasi = request.form.get("konfirmasi_password", "")
 
+        nama = request.form.get(
+            "nama_user", ""
+        ).strip()
+
+        email = request.form.get(
+            "email_user", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password_user", ""
+        )
+
+        konfirmasi = request.form.get(
+            "konfirmasi_password", ""
+        )
+
+        # Validasi kolom.
         if not nama or not email or not password or not konfirmasi:
-            flash("Semua kolom wajib diisi.", "error")
+            flash(
+                "Semua kolom wajib diisi.",
+                "error",
+            )
             return render_template("auth/register.html")
 
+        # Validasi panjang nama dan email.
         if len(nama) > 255 or len(email) > 255:
-            flash("Nama atau email terlalu panjang.", "error")
+            flash(
+                "Nama atau email terlalu panjang.",
+                "error",
+            )
             return render_template("auth/register.html")
 
+        # Validasi password.
         if len(password) < 8:
-            flash("Password minimal 8 karakter.", "error")
+            flash(
+                "Password minimal 8 karakter.",
+                "error",
+            )
             return render_template("auth/register.html")
 
         if password != konfirmasi:
-            flash("Konfirmasi password tidak cocok.", "error")
+            flash(
+                "Konfirmasi password tidak cocok.",
+                "error",
+            )
             return render_template("auth/register.html")
 
         try:
             user_table = get_user_table()
 
             with db.engine.begin() as connection:
+
+                # Periksa apakah email sudah terdaftar.
                 existing_user = connection.execute(
                     select(user_table.c.id_user).where(
                         user_table.c.email_user == email
@@ -115,13 +168,18 @@ def register():
                 "Registrasi berhasil. Silakan login.",
                 "success",
             )
+
             return redirect(url_for("auth.login"))
 
         except IntegrityError:
-            flash("Email sudah digunakan. Coba login.", "error")
+            flash(
+                "Email sudah digunakan. Silakan login.",
+                "error",
+            )
 
-        except Exception:
+        except SQLAlchemyError:
             db.session.rollback()
+
             flash(
                 "Registrasi gagal. Periksa koneksi database.",
                 "error",
@@ -130,20 +188,37 @@ def register():
     return render_template("auth/register.html")
 
 
+# =========================================================
+# LOGIN
+# =========================================================
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
-    # Jika pengguna sudah login, jangan tampilkan login lagi.
+
+    # Jika sudah login, jangan tampilkan halaman login lagi.
     if session.get("user_id"):
         return redirect_by_role(session.get("user_role"))
 
-    next_url = safe_next_url(request.values.get("next"))
+    next_url = safe_next_url(
+        request.values.get("next")
+    )
 
     if request.method == "POST":
-        email = request.form.get("email_user", "").strip().lower()
-        password = request.form.get("password_user", "")
+
+        email = request.form.get(
+            "email_user", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password_user", ""
+        )
 
         if not email or not password:
-            flash("Email dan password wajib diisi.", "error")
+            flash(
+                "Email dan password wajib diisi.",
+                "error",
+            )
+
             return render_template(
                 "auth/login.html",
                 next_url=next_url,
@@ -153,6 +228,7 @@ def login():
             user_table = get_user_table()
 
             with db.engine.connect() as connection:
+
                 user = connection.execute(
                     select(user_table).where(
                         user_table.c.email_user == email
@@ -168,17 +244,27 @@ def login():
                     password,
                 )
             ):
-                flash("Email atau password salah.", "error")
+                flash(
+                    "Email atau password salah.",
+                    "error",
+                )
+
                 return render_template(
                     "auth/login.html",
                     next_url=next_url,
                 )
 
-            role = (user.get("role_user") or "").strip().lower()
+            role = (
+                user.get("role_user") or ""
+            ).strip().lower()
 
             # Hanya role yang dikenal yang boleh login.
             if role not in ("admin", "pelanggan"):
-                flash("Role akun tidak dikenali.", "error")
+                flash(
+                    "Role akun tidak dikenali.",
+                    "error",
+                )
+
                 return render_template(
                     "auth/login.html",
                     next_url=next_url,
@@ -186,24 +272,34 @@ def login():
 
             # Buat sesi baru setelah login berhasil.
             session.clear()
+
             session["user_id"] = user["id_user"]
             session["user_name"] = user["nama_user"]
             session["user_role"] = role
 
             # ADMIN -> DASHBOARD ADMIN
             if role == "admin":
-                flash("Login admin berhasil.", "success")
-                return redirect(url_for("admin.dashboard"))
 
-            # PELANGGAN -> WEBSITE LITTLEJOY
+                flash(
+                    "Login admin berhasil.",
+                    "success",
+                )
+
+                return redirect(
+                    url_for("admin.dashboard")
+                )
+
+            # PELANGGAN -> WEBSITE CENDEKIA STORE
             flash(
-                "Berhasil login. Selamat datang di LittleJoy!",
+                "Berhasil login. Selamat datang di CENDEKIA Store!",
                 "success",
             )
 
-            return redirect(next_url or url_for("store.home"))
+            return redirect(
+                next_url or url_for("store.home")
+            )
 
-        except Exception:
+        except SQLAlchemyError:
             flash(
                 "Login gagal. Periksa koneksi database dan konfigurasi aplikasi.",
                 "error",
@@ -215,9 +311,18 @@ def login():
     )
 
 
+# =========================================================
+# LOGOUT
+# =========================================================
+
 @auth_bp.route("/logout", methods=["POST"])
 def logout():
+
     session.clear()
-    flash("Kamu berhasil logout.", "success")
+
+    flash(
+        "Kamu berhasil logout.",
+        "success",
+    )
 
     return redirect(url_for("store.home"))

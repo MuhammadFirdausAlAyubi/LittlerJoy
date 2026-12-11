@@ -1,67 +1,121 @@
 
 <aside class="app-sidebar bg-white shadow-sm">
+
+    <!-- BRANDING SIDEBAR -->
     <div class="sidebar-brand">
+
         <a href="{{ url_for('admin.dashboard') }}" class="brand-link">
+
             <span class="brand-mark">
-                <i class="bi bi-balloon-heart-fill"></i>
+                <img src="{{ url_for('static', filename='images/logo-uca.png') }}"
+                    alt="Logo UCA">
             </span>
+
             <span class="brand-copy">
-                <strong>LittleJoy</strong>
-                <small>Admin Panel</small>
+                <strong>CENDEKIA</strong>
+                <small>Store Admin</small>
             </span>
+
         </a>
+
     </div>
+
 
     {% set menus = [
         ('tb_produk', 'Produk', 'bi-box-seam'),
         ('tb_kategori', 'Kategori', 'bi-tags'),
         ('tb_gambar_produk', 'Gambar Produk', 'bi-images'),
         ('tb_varian_produk', 'Varian Produk', 'bi-palette'),
-        ('tb_pesanan', 'Pesanan', 'bi-cart3'),
-        ('tb_detail_pesanan', 'Detail Pesanan', 'bi-receipt'),
         ('tb_user', 'Pengguna', 'bi-people'),
         ('tb_keranjang_belanja', 'Keranjang Belanja', 'bi-basket'),
         ('tb_wishlist', 'Wishlist', 'bi-heart'),
         ('tb_ulasan', 'Ulasan', 'bi-star')
     ] %}
 
-    <div class="sidebar-wrapper">
-        <nav class="sidebar-nav">
-            <div class="sidebar-section-label">MENU UTAMA</div>
 
-            <a href="{{ url_for('admin.dashboard') }}"
-               class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+    <!-- SIDEBAR MENU -->
+    <div class="sidebar-wrapper">
+
+        <nav class="sidebar-nav">
+
+            <!-- MENU UTAMA -->
+            <div class="sidebar-section-label">
+                MENU UTAMA
+            </div>
+
+            <a
+                href="{{ url_for('admin.dashboard') }}"
+                class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}"
+            >
                 <i class="bi bi-grid-1x2"></i>
                 <span>Dashboard</span>
             </a>
 
-            <div class="sidebar-section-label mt-4">MANAJEMEN TOKO</div>
+
+            <!-- MANAJEMEN TOKO -->
+            <div class="sidebar-section-label mt-4">
+                MANAJEMEN TOKO
+            </div>
 
             {% for table_name, label, symbol in menus %}
-            <a href="{{ url_for('admin.table_list', table_name=table_name) }}"
-               class="sidebar-link {% if request.view_args and request.view_args.get('table_name') == table_name %}active{% endif %}">
-                <i class="bi {{ symbol }}"></i>
-                <span>{{ label }}</span>
-            </a>
+
+                <a
+                    href="{{ url_for('admin.table_list', table_name=table_name) }}"
+                    class="sidebar-link {% if request.view_args and request.view_args.get('table_name') == table_name %}active{% endif %}"
+                >
+                    <i class="bi {{ symbol }}"></i>
+                    <span>{{ label }}</span>
+                </a>
+
             {% endfor %}
+
+
+            <!-- MANAJEMEN PESANAN -->
+            <a
+                href="{{ url_for('admin.orders_list') }}"
+                class="sidebar-link {% if request.endpoint in ['admin.orders_list', 'admin.order_detail', 'admin.order_update'] %}active{% endif %}"
+            >
+                <i class="bi bi-cart3"></i>
+                <span>Pesanan</span>
+            </a>
+
         </nav>
 
+
+        <!-- SIDEBAR INFORMATION -->
         <div class="sidebar-note">
+
             <div class="sidebar-note-icon">
-                <i class="bi bi-heart-fill"></i>
+                <i class="bi bi-journal-bookmark-fill"></i>
             </div>
-            <strong>LittleJoy Admin</strong>
-            <p>Kelola toko dengan mudah dan nyaman.</p>
+
+            <strong>CENDEKIA Store</strong>
+
+            <p>
+                Kelola produk dan kebutuhan sekolah serta kuliah
+                dengan mudah dalam satu tempat.
+            </p>
+
         </div>
+
 
         <!-- LOGOUT ADMIN -->
         <div class="admin-sidebar-logout">
+
             <form method="POST" action="{{ url_for('auth.logout') }}">
+
                 <button type="submit" class="admin-logout-button">
+
                     <i class="bi bi-box-arrow-right"></i>
+
                     <span>Logout</span>
+
                 </button>
+
             </form>
+
         </div>
+
     </div>
+
 </aside>

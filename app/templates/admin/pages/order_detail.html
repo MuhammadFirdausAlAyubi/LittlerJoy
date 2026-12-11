@@ -1,0 +1,495 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Detail Pesanan | CENDEKIA Store{% endblock %}
+
+{% block breadcrumb %}Detail Pesanan{% endblock %}
+
+{% block content %}
+
+{% set status = order.status_pesanan or 'menunggu_pembayaran' %}
+{% set payment = order.status_pembayaran or 'menunggu' %}
+
+<!-- HEADER HALAMAN -->
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-start gap-3">
+
+    <div>
+        <span class="eyebrow">MANAJEMEN TOKO</span>
+        <h2>Detail Pesanan</h2>
+        <p>
+            Periksa informasi transaksi dan kelola proses pesanan pelanggan.
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('admin.orders_list') }}"
+        class="btn btn-primary-soft"
+    >
+        <i class="bi bi-arrow-left me-1"></i>
+        Kembali ke Pesanan
+    </a>
+
+</div>
+
+
+<!-- INFORMASI UTAMA PESANAN -->
+<div class="content-card mb-4">
+
+    <div class="content-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+        <div>
+            <small class="text-muted">Kode Pesanan</small>
+            <h5 class="mb-0 mt-1">
+                {{ order.kode_pesanan }}
+            </h5>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            {% if status == 'selesai' %}
+                <span class="status-pill">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Selesai
+                </span>
+
+            {% elif status == 'dikirim' %}
+                <span class="badge bg-info-subtle text-info-emphasis p-2">
+                    <i class="bi bi-truck me-1"></i>
+                    Dikirim
+                </span>
+
+            {% elif status == 'diproses' %}
+                <span class="badge bg-primary-subtle text-primary p-2">
+                    <i class="bi bi-box-seam me-1"></i>
+                    Diproses
+                </span>
+
+            {% elif status == 'dibatalkan' %}
+                <span class="badge bg-danger-subtle text-danger p-2">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Dibatalkan
+                </span>
+
+            {% else %}
+                <span class="badge bg-warning-subtle text-warning-emphasis p-2">
+                    <i class="bi bi-clock me-1"></i>
+                    Menunggu Pembayaran
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="p-3">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <small class="text-muted d-block mb-1">
+                    ID Pesanan
+                </small>
+                <strong>#{{ order.id_pesanan }}</strong>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted d-block mb-1">
+                    Tanggal Pesanan
+                </small>
+                <strong>
+                    {% if order.tanggal_pesanan %}
+                        {{ order.tanggal_pesanan.strftime('%d %B %Y, %H:%M') if order.tanggal_pesanan.strftime is defined else order.tanggal_pesanan }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted d-block mb-1">
+                    ID Pelanggan
+                </small>
+                <strong>{{ order.id_user }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="row g-4">
+
+    <!-- KOLOM KIRI -->
+    <div class="col-lg-8">
+
+        <!-- INFORMASI PELANGGAN -->
+        <div class="content-card mb-4">
+
+            <div class="content-card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-circle me-2"></i>
+                    Informasi Pelanggan
+                </h5>
+            </div>
+
+            <div class="p-3">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <small class="text-muted d-block mb-1">
+                            Nama Pelanggan
+                        </small>
+                        <strong>
+                            {{ order.nama_pelanggan or 'Tidak tersedia' }}
+                        </strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted d-block mb-1">
+                            Email
+                        </small>
+                        <strong>
+                            {{ order.email_pelanggan or '-' }}
+                        </strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted d-block mb-1">
+                            Nomor Telepon
+                        </small>
+                        <strong>
+                            {{ order.telepon_pelanggan or '-' }}
+                        </strong>
+                    </div>
+
+                    <div class="col-12">
+                        <small class="text-muted d-block mb-1">
+                            Alamat Pengiriman
+                        </small>
+
+                        <div class="p-3 rounded"
+                             style="background:#F7F3E9; color:#3E4A42;">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            {{ order.alamat_pengiriman_snapshot or 'Alamat tidak tersedia.' }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PRODUK YANG DIPESAN -->
+        <div class="content-card mb-4">
+
+            <div class="content-card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-bag-check me-2"></i>
+                    Produk yang Dipesan
+                </h5>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table admin-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Produk</th>
+                            <th>Varian</th>
+                            <th>Harga</th>
+                            <th>Jumlah</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in items %}
+
+                            <tr>
+
+                                <td>{{ loop.index }}</td>
+
+                                <td>
+                                    <strong>
+                                        {{ item.nama_produk }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <div>
+                                        {{ item.ukuran_produk or '-' }}
+                                    </div>
+                                    <small class="text-muted">
+                                        {{ item.warna_produk or '-' }}
+                                    </small>
+                                </td>
+
+                                <td class="text-nowrap">
+                                    Rp {{ "{:,.0f}".format(item.harga_satuan or 0).replace(",", ".") }}
+                                </td>
+
+                                <td>
+                                    {{ item.jumlah_detail_pesanan }}
+                                </td>
+
+                                <td class="text-nowrap fw-semibold">
+                                    Rp {{ "{:,.0f}".format((item.harga_satuan or 0) * (item.jumlah_detail_pesanan or 0)).replace(",", ".") }}
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    Belum ada detail produk pada pesanan ini.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ALAMAT DAN PENGIRIMAN -->
+        <div class="content-card mb-4">
+
+            <div class="content-card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-truck me-2"></i>
+                    Informasi Pengiriman
+                </h5>
+            </div>
+
+            <div class="p-3">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <small class="text-muted d-block mb-1">
+                            Kurir
+                        </small>
+                        <strong>
+                            {{ order.kurir or 'Belum ditentukan' }}
+                        </strong>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted d-block mb-1">
+                            Nomor Resi
+                        </small>
+                        <strong>
+                            {{ order.no_resi or 'Belum tersedia' }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- KOLOM KANAN -->
+    <div class="col-lg-4">
+
+        <!-- RINGKASAN PEMBAYARAN -->
+        <div class="content-card mb-4">
+
+            <div class="content-card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-wallet2 me-2"></i>
+                    Ringkasan Pembayaran
+                </h5>
+            </div>
+
+            <div class="p-3">
+
+                <div class="d-flex justify-content-between gap-2 mb-3">
+                    <span class="text-muted">Metode Pembayaran</span>
+                    <strong class="text-end">
+                        {{ order.metode_pembayaran or '-' }}
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between gap-2 mb-3">
+                    <span class="text-muted">Status Pembayaran</span>
+
+                    <div>
+                        {% if payment == 'berhasil' %}
+                            <span class="status-pill">Berhasil</span>
+                        {% elif payment == 'gagal' %}
+                            <span class="badge bg-danger-subtle text-danger">Gagal</span>
+                        {% elif payment == 'dibatalkan' %}
+                            <span class="badge bg-secondary-subtle text-secondary">Dibatalkan</span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis">Menunggu</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Total Produk</span>
+                    <strong>
+                        Rp {{ "{:,.0f}".format(
+                            (order.total_harga or 0) - (order.ongkir or 0)
+                        ).replace(",", ".") }}
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Ongkos Kirim</span>
+                    <strong>
+                        Rp {{ "{:,.0f}".format(order.ongkir or 0).replace(",", ".") }}
+                    </strong>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <strong>Total Pembayaran</strong>
+                    <h5 class="mb-0" style="color:#536B5B;">
+                        Rp {{ "{:,.0f}".format(order.total_harga or 0).replace(",", ".") }}
+                    </h5>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- UPDATE STATUS PESANAN -->
+        <div class="content-card mb-4">
+
+            <div class="content-card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Kelola Pesanan
+                </h5>
+            </div>
+
+            <div class="p-3">
+
+                <form
+                    method="POST"
+                    action="{{ url_for('admin.order_update', order_id=order.id_pesanan) }}"
+                >
+
+                    <div class="mb-3">
+
+                        <label for="status_pesanan" class="form-label fw-semibold">
+                            Status Pesanan
+                        </label>
+
+                        <select
+                            name="status_pesanan"
+                            id="status_pesanan"
+                            class="form-select"
+                            required
+                        >
+
+                            {% for status_value in order_statuses %}
+
+                                <option
+                                    value="{{ status_value }}"
+                                    {% if status == status_value %}selected{% endif %}
+                                >
+                                    {% if status_value == 'menunggu_pembayaran' %}
+                                        Menunggu Pembayaran
+                                    {% elif status_value == 'diproses' %}
+                                        Diproses
+                                    {% elif status_value == 'dikirim' %}
+                                        Dikirim
+                                    {% elif status_value == 'selesai' %}
+                                        Selesai
+                                    {% elif status_value == 'dibatalkan' %}
+                                        Dibatalkan
+                                    {% endif %}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label for="kurir" class="form-label fw-semibold">
+                            Kurir Pengiriman
+                        </label>
+
+                        <input
+                            type="text"
+                            name="kurir"
+                            id="kurir"
+                            class="form-control"
+                            placeholder="Contoh: JNE, J&T, SiCepat"
+                            value="{{ order.kurir or '' }}"
+                        >
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <label for="no_resi" class="form-label fw-semibold">
+                            Nomor Resi
+                        </label>
+
+                        <input
+                            type="text"
+                            name="no_resi"
+                            id="no_resi"
+                            class="form-control"
+                            placeholder="Masukkan nomor resi"
+                            value="{{ order.no_resi or '' }}"
+                        >
+
+                    </div>
+
+
+                    <div class="p-3 rounded mb-3"
+                         style="background:#F7F3E9; color:#536B5B; font-size:13px;">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Jika status diubah menjadi <strong>Dikirim</strong>,
+                        kurir dan nomor resi wajib diisi.
+                    </div>
+
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-1"></i>
+                        Simpan Perubahan
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

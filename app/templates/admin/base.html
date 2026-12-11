@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="id">
 <head>
@@ -5,37 +6,73 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFF4DE">
 
-    <title>{% block title %}LittleJoy Admin{% endblock %}</title>
+    <title>{% block title %}CENDEKIA Store | Admin{% endblock %}</title>
 
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='adminlte/dist/css/adminlte.min.css') }}">
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/admin.css') }}">
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    >
+
+    <!-- AdminLTE -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='adminlte/dist/css/adminlte.min.css') }}"
+    >
+
+    <!-- Custom Admin CSS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin.css') }}"
+    >
+
+    {% block styles %}{% endblock %}
 </head>
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
 <div class="app-wrapper">
 
+    <!-- HEADER -->
     {% include "admin/partials/header.html" %}
+
+    <!-- SIDEBAR -->
     {% include "admin/partials/sidebar.html" %}
 
+    <!-- MAIN CONTENT -->
     <main class="app-main">
+
         <div class="app-content">
+
             <div class="container-fluid py-4">
+
+                <!-- FLASH MESSAGES -->
                 {% include "admin/partials/flash_messages.html" %}
+
+                <!-- PAGE CONTENT -->
                 {% block content %}{% endblock %}
+
             </div>
+
         </div>
+
     </main>
 
+    <!-- FOOTER -->
     {% include "admin/partials/footer.html" %}
 
 </div>
 
+<!-- BOOTSTRAP JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ADMINLTE JS -->
 <script src="{{ url_for('static', filename='adminlte/dist/js/adminlte.min.js') }}"></script>
+
+<!-- CUSTOM ADMIN JS -->
 <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+
 </body>
 </html>

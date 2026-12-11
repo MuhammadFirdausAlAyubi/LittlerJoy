@@ -5,14 +5,16 @@
         <div class="footer-about">
             <a href="{{ url_for('store.home') }}" class="footer-brand">
                 <span class="footer-brand-icon">
-                    <i class="bi bi-balloon-heart-fill"></i>
+                    <img src="{{ url_for('static', filename='images/logo-uca.png') }}"
+                        alt="Logo UCA">
                 </span>
-                LittleJoy
+                CENDEKIA Store
             </a>
 
             <p class="footer-description">
-                Menemani setiap langkah kecil dengan penuh cinta.
-                Temukan kebutuhan terbaik untuk kebahagiaan si kecil.
+                CENDEKIA Store menyediakan berbagai kebutuhan kuliah,
+                perlengkapan akademik, dan alat pendukung belajar
+                untuk menunjang aktivitas pendidikanmu.
             </p>
 
             <div class="footer-socials">
@@ -27,7 +29,6 @@
             <a href="{{ url_for('store.home') }}#kategori">Kategori</a>
             <a href="{{ url_for('store.home') }}#produk">Semua produk</a>
             <a href="{{ url_for('store.home') }}#produk">Produk terbaru</a>
-            <a href="{{ url_for('store.home') }}#promo">Promo</a>
         </div>
 
         <div class="footer-links">
@@ -40,14 +41,15 @@
 
         <div class="footer-note">
             <span class="footer-note-icon">
-                <i class="bi bi-heart-fill"></i>
+                <i class="bi bi-mortarboard-fill"></i>
             </span>
 
-            <h4>Kecil-kecil penuh arti.</h4>
+            <h4>Dukung aktivitas akademikmu.</h4>
 
             <p>
-                Setiap momen tumbuh kembang si kecil
-                layak dirayakan dengan penuh kasih.
+                Lengkapi kebutuhan perkuliahan dengan
+                berbagai perlengkapan berkualitas
+                untuk menunjang kegiatan belajar.
             </p>
 
             <a href="{{ url_for('store.home') }}#produk" class="footer-shop-link">
@@ -59,12 +61,11 @@
 
     <div class="container footer-bottom">
         <p>
-            © 2026 LittleJoy.
-            Dibuat dengan <i class="bi bi-heart-fill"></i> untuk si kecil.
+            © 2026 CENDEKIA Store. Semua hak dilindungi.
         </p>
 
         <a href="{{ url_for('store.home') }}">
-            Little things, big happiness.
+            CENDEKIA Store.
         </a>
     </div>
 </footer>

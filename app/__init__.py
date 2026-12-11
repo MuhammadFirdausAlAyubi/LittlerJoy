@@ -28,4 +28,21 @@ def create_app():
     from app.routes.store import store_bp
     app.register_blueprint(store_bp)
 
+    print("========== TEMPLATE CHECK ==========")
+    print("Root path:", app.root_path)
+    print("Template folder:", app.template_folder)
+
+    try:
+        source, filename, uptodate = app.jinja_loader.get_source(
+            app.jinja_env,
+            "store/home.html"
+        )
+        print("Template file:", filename)
+        print("Old LittleJoy text exists:", "Hal-hal kecil, kebahagiaan yang besar." in source)
+        print("New CENDEKIA banner exists:", "hero-cendekia" in source)
+    except Exception as error:
+        print("Template check error:", error)
+
+    print("====================================")
+
     return app

@@ -1,7 +1,7 @@
 
 {% extends "admin/base.html" %}
 
-{% block title %}{{ table_label }} | LittleJoy{% endblock %}
+{% block title %}{{ table_label }} | CENDEKIA Store{% endblock %}
 
 {% block content %}
 
@@ -9,7 +9,7 @@
     <div>
         <span class="eyebrow">MANAJEMEN TOKO</span>
         <h1>{{ table_label }}</h1>
-        <p>Kelola dan pantau data {{ table_label|lower }} LittleJoy.</p>
+        <p>Kelola dan pantau data {{ table_label|lower }} CENDEKIA Store.</p>
     </div>
 
     <a
@@ -23,35 +23,58 @@
 
 <section class="content-card">
 
+    <!-- Toolbar -->
     <div class="list-toolbar">
         <div>
             <h2>Daftar {{ table_label }}</h2>
             <p>Menampilkan {{ rows|length }} dari {{ total }} data.</p>
         </div>
 
-        <div class="list-search">
+        <form
+            class="list-search"
+            method="GET"
+            action="{{ url_for('admin.table_list', table_name=table_name) }}"
+        >
             <i class="bi bi-search"></i>
+
             <input
                 type="search"
-                class="js-table-search"
-                placeholder="Cari di halaman ini..."
-                aria-label="Cari data tabel"
+                name="q"
+                value="{{ search_query|default('') }}"
+                placeholder="Cari {{ table_label|lower }}..."
+                aria-label="Cari data {{ table_label }}"
             >
-        </div>
+
+            {% if search_query %}
+                <a
+                    href="{{ url_for('admin.table_list', table_name=table_name) }}"
+                    class="search-clear"
+                    title="Hapus pencarian"
+                >
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            {% endif %}
+
+            <button type="submit" class="search-submit">
+                Cari
+            </button>
+        </form>
     </div>
 
+    <!-- Tabel Data -->
     <div class="table-responsive">
         <table class="table admin-table management-table align-middle mb-0">
+
             <thead>
                 <tr>
                     {% for column in columns %}
-                    <th scope="col">
-                        {% if column.name in column_labels %}
-                            {{ column_labels[column.name] }}
-                        {% else %}
-                            {{ column.name|replace('_', ' ')|title }}
-                        {% endif %}
-                    </th>
+                        <th scope="col">
+                            {% if column.name in column_labels %}
+                                {{ column_labels[column.name] }}
+                            {% else %}
+                                {{ column.name|replace('_', ' ')|title }}
+                            {% endif %}
+                        </th>
                     {% endfor %}
 
                     <th scope="col" class="action-column">Aksi</th>
@@ -60,216 +83,238 @@
 
             <tbody>
                 {% for row in rows %}
-                <tr class="js-data-row">
+                    <tr>
 
-                    {% for column in columns %}
-                    {% set value = row[column.name] %}
+                        {% for column in columns %}
+                            {% set value = row[column.name] %}
 
-                    <td>
-                        {% if column.name in hidden_columns %}
+                            <td>
+                                {% if column.name in hidden_columns %}
 
-                            <span class="text-secondary">
-                                <i class="bi bi-shield-lock me-1"></i>
-                                Disembunyikan
-                            </span>
+                                    <span class="text-secondary">
+                                        <i class="bi bi-shield-lock me-1"></i>
+                                        Disembunyikan
+                                    </span>
 
-                        {% elif value is none %}
+                                {% elif value is none %}
 
-                            <span class="empty-value">—</span>
+                                    <span class="empty-value">—</span>
 
-                        {% elif column.name in [
-                            'harga_produk',
-                            'harga_varian',
-                            'harga_satuan',
-                            'total_harga',
-                            'ongkir'
-                        ] %}
+                                {% elif column.name in [
+                                    'harga_produk',
+                                    'harga_varian',
+                                    'harga_satuan',
+                                    'total_harga',
+                                    'ongkir'
+                                ] %}
 
-                            <span class="price-value">
-                                Rp {{ "{:,.0f}".format(value|float).replace(",", ".") }}
-                            </span>
+                                    <span class="price-value">
+                                        Rp {{ "{:,.0f}".format(value|float).replace(",", ".") }}
+                                    </span>
 
-                        {% elif column.name in [
-                            'status_pesanan',
-                            'status_pembayaran'
-                        ] %}
+                                {% elif column.name in [
+                                    'status_pesanan',
+                                    'status_pembayaran'
+                                ] %}
 
-                            <span class="status-pill">
-                                {{ value|string|replace('_', ' ')|title }}
-                            </span>
+                                    <span class="status-pill">
+                                        {{ value|string|replace('_', ' ')|title }}
+                                    </span>
 
-                        {% elif column.name == 'ulasan' %}
+                                {% elif column.name == 'ulasan' %}
 
-                            <span class="rating-value">
-                                <i class="bi bi-star-fill"></i>
-                                {{ value }}
-                            </span>
+                                    <span class="rating-value">
+                                        <i class="bi bi-star-fill"></i>
+                                        {{ value }}
+                                    </span>
 
-                        {% elif column.name in [
-                            'deskripsi_produk',
-                            'spesifikasi_produk',
-                            'sop_pengiriman',
-                            'sop_pengembalian',
-                            'panduan_ukuran',
-                            'komentar',
-                            'alamat_user',
-                            'alamat_pengiriman_snapshot'
-                        ] %}
+                                {% elif column.name in [
+                                    'deskripsi_produk',
+                                    'spesifikasi_produk',
+                                    'sop_pengiriman',
+                                    'sop_pengembalian',
+                                    'panduan_ukuran',
+                                    'komentar',
+                                    'alamat_user',
+                                    'alamat_pengiriman_snapshot'
+                                ] %}
 
-                            <span class="cell-description" title="{{ value }}">
-                                {{ value|string|truncate(70, True, '...') }}
-                            </span>
+                                    <span class="cell-description" title="{{ value }}">
+                                        {{ value|string|truncate(70, True, '...') }}
+                                    </span>
 
-                        {% elif column.name in [
-                            'created_at',
-                            'updated_at',
-                            'update_at',
-                            'tanggal_pesanan'
-                        ] %}
+                                {% elif column.name in [
+                                    'created_at',
+                                    'updated_at',
+                                    'update_at',
+                                    'tanggal_pesanan'
+                                ] %}
 
-                            <span class="date-value">
-                                {{ value.strftime('%d-%m-%Y %H:%M') if value.strftime is defined else value }}
-                            </span>
+                                    <span class="date-value">
+                                        {{ value.strftime('%d-%m-%Y %H:%M') if value.strftime is defined else value }}
+                                    </span>
 
-                        {% elif column.name == 'stok_produk' %}
+                                {% elif column.name == 'stok_produk' %}
 
-                            {% if value|int <= 5 %}
-                                <span class="stock-pill stock-low">
-                                    {{ value }} tersisa
-                                </span>
-                            {% else %}
-                                <span class="stock-pill stock-normal">
-                                    {{ value }}
-                                </span>
-                            {% endif %}
+                                    {% if value|int <= 5 %}
+                                        <span class="stock-pill stock-low">
+                                            {{ value }} tersisa
+                                        </span>
+                                    {% else %}
+                                        <span class="stock-pill stock-normal">
+                                            {{ value }}
+                                        </span>
+                                    {% endif %}
 
-                        {% else %}
+                                {% else %}
 
-                            <span
-                                class="cell-value"
-                                title="{{ value|string }}"
-                            >
-                                {{ value }}
-                            </span>
+                                    <span
+                                        class="cell-value"
+                                        title="{{ value|string }}"
+                                    >
+                                        {{ value }}
+                                    </span>
 
-                        {% endif %}
-                    </td>
-                    {% endfor %}
+                                {% endif %}
+                            </td>
+                        {% endfor %}
 
-                    <td class="text-nowrap">
-                        <div class="table-actions">
+                        <!-- Aksi -->
+                        <td class="text-nowrap">
+                            <div class="table-actions">
 
-                            <a
-                                class="btn btn-action-edit"
-                                href="{{ url_for(
-                                    'admin.table_edit',
-                                    table_name=table_name,
-                                    record_id=row[primary_key]
-                                ) }}"
-                                title="Edit data"
-                            >
-                                <i class="bi bi-pencil-square"></i>
-                                <span>Edit</span>
-                            </a>
-
-                            {% if can_delete %}
-                            <form
-                                method="post"
-                                action="{{ url_for(
-                                    'admin.table_delete',
-                                    table_name=table_name,
-                                    record_id=row[primary_key]
-                                ) }}"
-                                onsubmit="return confirm('Yakin ingin menghapus data ini?')"
-                            >
-                                <button
-                                    class="btn btn-action-delete"
-                                    type="submit"
-                                    title="Hapus data"
+                                <a
+                                    class="btn btn-action-edit"
+                                    href="{{ url_for(
+                                        'admin.table_edit',
+                                        table_name=table_name,
+                                        record_id=row[primary_key]
+                                    ) }}"
+                                    title="Edit data"
                                 >
-                                    <i class="bi bi-trash3"></i>
-                                    <span>Hapus</span>
-                                </button>
-                            </form>
-                            {% endif %}
+                                    <i class="bi bi-pencil-square"></i>
+                                    <span>Edit</span>
+                                </a>
 
-                        </div>
-                    </td>
+                                {% if can_delete %}
+                                    <form
+                                        method="post"
+                                        action="{{ url_for(
+                                            'admin.table_delete',
+                                            table_name=table_name,
+                                            record_id=row[primary_key]
+                                        ) }}"
+                                        onsubmit="return confirm('Yakin ingin menghapus data ini?')"
+                                    >
+                                        <button
+                                            class="btn btn-action-delete"
+                                            type="submit"
+                                            title="Hapus data"
+                                        >
+                                            <i class="bi bi-trash3"></i>
+                                            <span>Hapus</span>
+                                        </button>
+                                    </form>
+                                {% endif %}
 
-                </tr>
+                            </div>
+                        </td>
+
+                    </tr>
 
                 {% else %}
-                <tr>
-                    <td colspan="{{ columns|length + 1 }}">
-                        <div class="empty-state">
-                            <i class="bi bi-inbox"></i>
-                            <h3>Belum Ada Data</h3>
-                            <p>
-                                Belum ada data {{ table_label|lower }}
-                                yang tersimpan.
-                            </p>
+                    <tr>
+                        <td colspan="{{ columns|length + 1 }}">
+                            <div class="empty-state">
 
-                            <a
-                                class="btn btn-primary-soft mt-2"
-                                href="{{ url_for(
-                                    'admin.table_create',
-                                    table_name=table_name
-                                ) }}"
-                            >
-                                <i class="bi bi-plus-lg me-2"></i>
-                                Tambah Data Pertama
-                            </a>
-                        </div>
-                    </td>
-                </tr>
+                                {% if search_query %}
+                                    <i class="bi bi-search"></i>
+                                    <h3>Data Tidak Ditemukan</h3>
+                                    <p>
+                                        Tidak ditemukan data yang cocok dengan
+                                        pencarian "{{ search_query }}".
+                                    </p>
+
+                                    <a
+                                        class="btn btn-primary-soft mt-2"
+                                        href="{{ url_for('admin.table_list', table_name=table_name) }}"
+                                    >
+                                        <i class="bi bi-arrow-counterclockwise me-2"></i>
+                                        Reset Pencarian
+                                    </a>
+
+                                {% else %}
+                                    <i class="bi bi-inbox"></i>
+                                    <h3>Belum Ada Data</h3>
+                                    <p>
+                                        Belum ada data {{ table_label|lower }}
+                                        yang tersimpan di CENDEKIA Store.
+                                    </p>
+
+                                    <a
+                                        class="btn btn-primary-soft mt-2"
+                                        href="{{ url_for(
+                                            'admin.table_create',
+                                            table_name=table_name
+                                        ) }}"
+                                    >
+                                        <i class="bi bi-plus-lg me-2"></i>
+                                        Tambah Data Pertama
+                                    </a>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
-
-                <tr class="js-no-results d-none">
-                    <td
-                        colspan="{{ columns|length + 1 }}"
-                        class="text-center py-4"
-                    >
-                        <i class="bi bi-search me-2"></i>
-                        Tidak ada data yang cocok dengan pencarian.
-                    </td>
-                </tr>
             </tbody>
+
         </table>
     </div>
 
+    <!-- Pagination -->
     <div class="table-pagination">
+
         <span>
-            Halaman {{ page }} · Total {{ total }} data
+            Halaman {{ page }}
+            · Total {{ total }} data
+            {% if search_query %}
+                · Hasil pencarian
+            {% endif %}
         </span>
 
         <div class="d-flex gap-2">
+
             {% if page > 1 %}
-            <a
-                class="btn btn-pagination"
-                href="{{ url_for(
-                    'admin.table_list',
-                    table_name=table_name,
-                    page=page-1
-                ) }}"
-            >
-                <i class="bi bi-chevron-left me-1"></i>
-                Sebelumnya
-            </a>
+                <a
+                    class="btn btn-pagination"
+                    href="{{ url_for(
+                        'admin.table_list',
+                        table_name=table_name,
+                        page=page-1,
+                        q=search_query
+                    ) }}"
+                >
+                    <i class="bi bi-chevron-left me-1"></i>
+                    Sebelumnya
+                </a>
             {% endif %}
 
             {% if page * per_page < total %}
-            <a
-                class="btn btn-pagination"
-                href="{{ url_for(
-                    'admin.table_list',
-                    table_name=table_name,
-                    page=page+1
-                ) }}"
-            >
-                Berikutnya
-                <i class="bi bi-chevron-right ms-1"></i>
-            </a>
+                <a
+                    class="btn btn-pagination"
+                    href="{{ url_for(
+                        'admin.table_list',
+                        table_name=table_name,
+                        page=page+1,
+                        q=search_query
+                    ) }}"
+                >
+                    Berikutnya
+                    <i class="bi bi-chevron-right ms-1"></i>
+                </a>
             {% endif %}
+
         </div>
     </div>
 

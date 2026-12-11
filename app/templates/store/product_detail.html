@@ -6,12 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFF4DE">
 
-    <title>{{ product.get('nama_produk', 'Detail Produk') }} | LittleJoy</title>
+    <title>{{ product.get('nama_produk', 'Detail Produk') }} | CENDEKIA Store</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/store.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/product-detail.css') }}">
@@ -23,25 +26,30 @@
 
 <main class="detail-page">
 
+    <!-- BREADCRUMB -->
     <nav class="detail-breadcrumb" aria-label="Breadcrumb">
         <a href="{{ url_for('store.home') }}">Beranda</a>
         <i class="bi bi-chevron-right"></i>
+
         <a href="{{ url_for('store.home') }}#kategori">Kategori</a>
         <i class="bi bi-chevron-right"></i>
-        <span>{{ product.get('nama_produk', 'Detail produk') }}</span>
+
+        <span>{{ product.get('nama_produk', 'Detail Produk') }}</span>
     </nav>
 
+    <!-- DETAIL PRODUK -->
     <section class="detail-layout">
 
         <!-- GALERI PRODUK -->
         <div class="detail-gallery">
 
             <div class="detail-main-image" id="main-image-container">
+
                 {% if product_images %}
                     <img
                         id="main-product-image"
                         src="{{ product_images[0] }}"
-                        alt="{{ product.get('nama_produk', 'Produk LittleJoy') }}"
+                        alt="{{ product.get('nama_produk', 'Produk CENDEKIA') }}"
                     >
                 {% else %}
                     <div class="detail-image-placeholder">
@@ -51,13 +59,15 @@
                 {% endif %}
 
                 <span class="detail-image-label">
-                    <i class="bi bi-heart-fill"></i>
-                    Dipilih dengan cinta
+                    <i class="bi bi-bookmark-star-fill"></i>
+                    CENDEKIA Store
                 </span>
+
             </div>
 
             {% if product_images|length > 1 %}
                 <div class="detail-thumbnails" aria-label="Galeri foto produk">
+
                     {% for image in product_images %}
                         <button
                             type="button"
@@ -66,9 +76,14 @@
                             aria-label="Lihat foto {{ loop.index }}"
                             aria-pressed="{{ 'true' if loop.first else 'false' }}"
                         >
-                            <img src="{{ image }}" alt="" loading="lazy">
+                            <img
+                                src="{{ image }}"
+                                alt="Foto {{ product.get('nama_produk', 'produk') }} {{ loop.index }}"
+                                loading="lazy"
+                            >
                         </button>
                     {% endfor %}
+
                 </div>
             {% endif %}
 
@@ -77,19 +92,24 @@
         <!-- INFORMASI PRODUK -->
         <div class="detail-information">
 
+            <!-- KATEGORI -->
             <div class="detail-category">
-                <i class="bi bi-balloon-heart"></i>
-                {{ product.get('nama_kategori') or 'Koleksi LittleJoy' }}
+                <i class="bi bi-grid"></i>
+                {{ product.get('nama_kategori') or 'Perlengkapan Sekolah dan Kuliah' }}
             </div>
 
-            <h1>{{ product.get('nama_produk', 'Produk LittleJoy') }}</h1>
+            <!-- NAMA PRODUK -->
+            <h1>{{ product.get('nama_produk', 'Detail Produk') }}</h1>
 
             <p class="detail-intro">
-                Temukan pilihan yang nyaman dan istimewa untuk menemani
-                keseharian si kecil bersama LittleJoy.
+                Temukan perlengkapan sekolah dan kuliah yang mendukung
+                aktivitas belajar, bekerja, dan kebutuhan akademikmu
+                bersama CENDEKIA Store.
             </p>
 
+            <!-- HARGA -->
             <div class="detail-price-card">
+
                 <span class="detail-price-label">Harga produk</span>
 
                 {% if product.get('harga_produk') is not none %}
@@ -110,35 +130,38 @@
                     </div>
                 {% endif %}
 
-                {% if product.get('diskon_persen') %}
-                    <span class="detail-discount">
-                        Diskon {{ product.get('diskon_persen') }}%
-                    </span>
-                {% endif %}
             </div>
 
             <div class="detail-divider"></div>
 
-            <!-- PILIHAN VARIAN PRODUK -->
+            <!-- PILIHAN VARIAN -->
             <div class="detail-variant">
-                <label for="id_varian">Pilih ukuran dan warna</label>
+
+                <label for="id_varian">
+                    Pilih ukuran dan warna
+                </label>
 
                 <select id="id_varian" name="id_varian" required>
+
                     <option value="">-- Pilih varian produk --</option>
 
                     {% for variant in variants %}
                         <option
                             value="{{ variant['id_varian'] }}"
                             data-harga="{{ variant['harga_varian'] or product.get('harga_produk') or 0 }}"
+                            data-stok="{{ variant['stok_produk'] or 0 }}"
                             {% if (variant['stok_produk'] or 0)|int < 1 %}disabled{% endif %}
                         >
                             {{ variant['ukuran_produk'] or 'All Size' }}
                             -
                             {{ variant['warna_produk'] or 'Default' }}
-                            | Rp{{ "{:,.0f}".format((variant['harga_varian'] or product.get('harga_produk') or 0)|float).replace(",", ".") }}
-                            | Stok: {{ variant['stok_produk'] }}
+                            |
+                            Rp{{ "{:,.0f}".format((variant['harga_varian'] or product.get('harga_produk') or 0)|float).replace(",", ".") }}
+                            |
+                            Stok: {{ variant['stok_produk'] or 0 }}
                         </option>
                     {% endfor %}
+
                 </select>
 
                 {% if not variants %}
@@ -146,12 +169,19 @@
                         Varian produk belum tersedia.
                     </p>
                 {% endif %}
+
+                <p id="detail-stock-info" class="variant-notice" aria-live="polite">
+                    Silakan pilih varian produk terlebih dahulu.
+                </p>
+
             </div>
 
+            <!-- DESKRIPSI -->
             <div class="detail-description">
+
                 <h2>
                     <i class="bi bi-card-text"></i>
-                    Tentang produk
+                    Deskripsi Produk
                 </h2>
 
                 {% if product.get('deskripsi_produk') %}
@@ -159,51 +189,63 @@
                 {% else %}
                     <p>
                         Informasi deskripsi produk belum tersedia.
-                        Silakan periksa kembali nanti.
                     </p>
                 {% endif %}
+
             </div>
 
             <div class="detail-divider"></div>
 
+            <!-- IDENTITAS TOKO -->
             <div class="detail-highlights">
+
                 <div class="detail-highlight">
                     <span class="highlight-icon">
-                        <i class="bi bi-stars"></i>
+                        <i class="bi bi-journal-bookmark"></i>
                     </span>
+
                     <div>
-                        <strong>Pilihan LittleJoy</strong>
-                        <span>Untuk menemani si kecil</span>
+                        <strong>Perlengkapan Akademik</strong>
+                        <span>
+                            Mendukung kebutuhan sekolah dan perkuliahan.
+                        </span>
                     </div>
                 </div>
 
                 <div class="detail-highlight">
                     <span class="highlight-icon">
-                        <i class="bi bi-heart"></i>
+                        <i class="bi bi-bag-check"></i>
                     </span>
+
                     <div>
-                        <strong>Penuh perhatian</strong>
-                        <span>Temukan kebutuhan keluarga</span>
+                        <strong>CENDEKIA Store</strong>
+                        <span>
+                            Temukan berbagai kebutuhan belajar dalam satu tempat.
+                        </span>
                     </div>
                 </div>
+
             </div>
 
-            <!-- TOMBOL AKSI PRODUK -->
+            <!-- TOMBOL PEMBELIAN -->
             <div class="detail-action-area">
 
-                <!-- Form tambah ke keranjang -->
+                <!-- FORM TAMBAH KERANJANG -->
                 <form
                     method="POST"
                     action="{{ url_for('store.add_to_cart', slug=product.get('slug_produk') or product.get('id_produk')) }}"
                     class="detail-cart-form"
                 >
+
                     <input type="hidden" name="id_varian" value="">
                     <input type="hidden" name="next" value="cart">
 
                     <div class="detail-quantity">
+
                         <label for="jumlah-produk">Jumlah</label>
 
                         <div class="detail-quantity-control">
+
                             <button
                                 type="button"
                                 class="quantity-btn"
@@ -232,279 +274,439 @@
                             >
                                 <i class="bi bi-plus"></i>
                             </button>
+
                         </div>
+
                     </div>
 
-                    <button type="submit" class="detail-cart-button">
+                    <button
+                        type="submit"
+                        class="detail-cart-button"
+                    >
                         <i class="bi bi-bag-plus"></i>
                         <span>Tambah ke Keranjang</span>
                     </button>
+
                 </form>
 
-                <!-- Form checkout langsung -->
+                <!-- FORM CHECKOUT LANGSUNG -->
                 <form
                     method="POST"
                     action="{{ url_for('store.add_to_cart', slug=product.get('slug_produk') or product.get('id_produk')) }}"
                     class="detail-checkout-form"
                 >
+
                     <input type="hidden" name="id_varian" value="">
                     <input type="hidden" name="jumlah" id="jumlah-checkout" value="1">
                     <input type="hidden" name="next" value="checkout">
 
-                    <button type="submit" class="detail-checkout-button">
+                    <button
+                        type="submit"
+                        class="detail-checkout-button"
+                    >
                         <i class="bi bi-bag-check"></i>
                         <span>Checkout Sekarang</span>
                     </button>
+
                 </form>
 
-  
+                <!-- WISHLIST -->
+                <form
+                    method="POST"
+                    action="{{ url_for('store.add_to_wishlist', id_produk=product.get('id_produk')) }}"
+                    class="detail-wishlist-form"
+                    id="detail-wishlist-form"
+                    data-product-id="{{ product.get('id_produk') }}"
+                >
 
+                    <button
+                        type="submit"
+                        class="detail-wishlist-button {% if is_in_wishlist %}is-in-wishlist{% endif %}"
+                        aria-label="{% if is_in_wishlist %}Produk sudah ada di wishlist{% else %}Tambah produk ke wishlist{% endif %}"
+                        aria-pressed="{{ 'true' if is_in_wishlist else 'false' }}"
+                        {% if is_in_wishlist %}disabled{% endif %}
+                    >
+                        <i class="bi {% if is_in_wishlist %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
 
-<!-- Form wishlist -->
-<form
-    method="POST"
-    action="{{ url_for(
-        'store.add_to_wishlist',
-        id_produk=product.get('id_produk')
-    ) }}"
-    class="detail-wishlist-form"
-    id="detail-wishlist-form"
-    data-product-id="{{ product.get('id_produk') }}"
->
-    <button
-        type="submit"
-        class="detail-wishlist-button {% if is_in_wishlist %}is-in-wishlist{% endif %}"
-        aria-label="{% if is_in_wishlist %}Produk sudah ada di wishlist{% else %}Tambah produk ke wishlist{% endif %}"
-        aria-pressed="{{ 'true' if is_in_wishlist else 'false' }}"
-        {% if is_in_wishlist %}disabled{% endif %}
-    >
-        <i class="bi {% if is_in_wishlist %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        <span>
+                            {% if is_in_wishlist %}
+                                Sudah di Wishlist
+                            {% else %}
+                                Tambah ke Wishlist
+                            {% endif %}
+                        </span>
+                    </button>
 
-        <span>
-            {% if is_in_wishlist %}
-                Sudah di Wishlist
-            {% else %}
-                Tambah ke Wishlist
-            {% endif %}
-        </span>
-    </button>
-</form>
+                </form>
 
-                <!-- Kembali ke halaman produk -->
+                <!-- SATU TOMBOL KEMBALI -->
                 <a
                     href="{{ url_for('store.home') }}#produk"
                     class="detail-back-button"
                 >
                     <i class="bi bi-arrow-left"></i>
-                    <span>Kembali Belanja</span>
+                    <span>Kembali ke Produk</span>
                 </a>
 
             </div>
 
-            <a
-                href="{{ url_for('store.home') }}#produk"
-                class="detail-back-button"
-            >
-                <i class="bi bi-arrow-left"></i>
-                Jelajahi produk lainnya
-            </a>
-
         </div>
+
     </section>
 
-    <!-- INFORMASI TAMBAHAN -->
+    <!-- INFORMASI DAN SPESIFIKASI PRODUK -->
     <section class="product-specifications">
 
         <div class="specification-heading">
-            <span class="specification-eyebrow">KENALI PRODUKNYA</span>
-            <h2>Informasi produk</h2>
-            <p>Detail untuk membantu kamu mengenal produk lebih dekat.</p>
+
+            <span class="specification-eyebrow">
+                INFORMASI PRODUK
+            </span>
+
+            <h2>Kenali Produk Lebih Dekat</h2>
+
+            <p>
+                Informasi dan spesifikasi produk untuk membantu
+                kamu menentukan pilihan.
+            </p>
+
         </div>
 
         <div class="specification-grid">
 
+            <!-- KATEGORI -->
             <div class="specification-item">
+
                 <span class="specification-icon">
-                    <i class="bi bi-tag"></i>
+                    <i class="bi bi-grid"></i>
                 </span>
+
                 <div>
                     <span class="specification-label">Kategori</span>
-                    <strong>{{ product.get('nama_kategori') or 'Belum tersedia' }}</strong>
-                </div>
-            </div>
 
-            <div class="specification-item">
-                <span class="specification-icon">
-                    <i class="bi bi-layers"></i>
-                </span>
-                <div>
-                    <span class="specification-label">Bahan</span>
-                    <strong>{{ product.get('bahan_produk') or 'Belum tersedia' }}</strong>
-                </div>
-            </div>
-
-            <div class="specification-item">
-                <span class="specification-icon">
-                    <i class="bi bi-calendar-heart"></i>
-                </span>
-                <div>
-                    <span class="specification-label">Rentang usia</span>
                     <strong>
-                        {% if product.get('usia_min_bulan') is not none
-                              and product.get('usia_max_bulan') is not none %}
-                            {{ product.get('usia_min_bulan') }}–{{ product.get('usia_max_bulan') }} bulan
-                        {% elif product.get('usia_min_bulan') is not none %}
-                            Mulai {{ product.get('usia_min_bulan') }} bulan
-                        {% elif product.get('usia_max_bulan') is not none %}
-                            Hingga {{ product.get('usia_max_bulan') }} bulan
-                        {% else %}
-                            Belum tersedia
-                        {% endif %}
+                        {{ product.get('nama_kategori') or 'Belum tersedia' }}
                     </strong>
                 </div>
+
             </div>
 
-            <div class="specification-item">
-                <span class="specification-icon">
-                    <i class="bi bi-people"></i>
-                </span>
-                <div>
-                    <span class="specification-label">Target gender</span>
-                    <strong>{{ product.get('target_gender') or 'Belum tersedia' }}</strong>
-                </div>
-            </div>
+            <!-- SPESIFIKASI -->
+            {% if product.get('spesifikasi_produk') %}
 
-            <div class="specification-item specification-care">
-                <span class="specification-icon">
-                    <i class="bi bi-droplet"></i>
-                </span>
-                <div>
-                    <span class="specification-label">Petunjuk perawatan</span>
-                    <strong>{{ product.get('petunjuk_perawatan') or 'Belum tersedia' }}</strong>
+                <div class="specification-item">
+
+                    <span class="specification-icon">
+                        <i class="bi bi-list-check"></i>
+                    </span>
+
+                    <div>
+                        <span class="specification-label">
+                            Spesifikasi Produk
+                        </span>
+
+                        <strong>
+                            {{ product.get('spesifikasi_produk') }}
+                        </strong>
+                    </div>
+
                 </div>
-            </div>
+
+            {% endif %}
+
+            <!-- PANDUAN UKURAN -->
+            {% if product.get('panduan_ukuran') %}
+
+                <div class="specification-item">
+
+                    <span class="specification-icon">
+                        <i class="bi bi-rulers"></i>
+                    </span>
+
+                    <div>
+                        <span class="specification-label">
+                            Panduan Ukuran
+                        </span>
+
+                        <strong>
+                            {{ product.get('panduan_ukuran') }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            {% endif %}
 
         </div>
+
     </section>
+
+    <!-- INFORMASI PENGIRIMAN DAN PENGEMBALIAN -->
+    {% if product.get('sop_pengiriman') or product.get('sop_pengembalian') %}
+
+        <section class="product-specifications">
+
+            <div class="specification-heading">
+
+                <span class="specification-eyebrow">
+                    INFORMASI LAYANAN
+                </span>
+
+                <h2>Informasi Pembelian</h2>
+
+                <p>
+                    Ketahui ketentuan pengiriman dan pengembalian produk.
+                </p>
+
+            </div>
+
+            <div class="specification-grid">
+
+                {% if product.get('sop_pengiriman') %}
+
+                    <div class="specification-item specification-care">
+
+                        <span class="specification-icon">
+                            <i class="bi bi-truck"></i>
+                        </span>
+
+                        <div>
+                            <span class="specification-label">
+                                Informasi Pengiriman
+                            </span>
+
+                            <strong>
+                                {{ product.get('sop_pengiriman') }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                {% if product.get('sop_pengembalian') %}
+
+                    <div class="specification-item specification-care">
+
+                        <span class="specification-icon">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </span>
+
+                        <div>
+                            <span class="specification-label">
+                                Informasi Pengembalian
+                            </span>
+
+                            <strong>
+                                {{ product.get('sop_pengembalian') }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
 
     <!-- ULASAN PRODUK -->
     <section class="product-reviews" id="ulasan-produk">
+
         <div class="specification-heading">
-            <span class="specification-eyebrow">PENGALAMAN PELANGGAN</span>
+
+            <span class="specification-eyebrow">
+                PENGALAMAN PELANGGAN
+            </span>
+
             <h2>Ulasan Produk</h2>
+
             <p>
                 {{ review_count }} ulasan ·
-                Rating rata-rata {{ "%.1f"|format(average_rating) }} / 5
+                Rating rata-rata {{ "%.1f"|format(average_rating|default(0, true)|float) }} / 5
             </p>
+
         </div>
 
+        <!-- FORM ULASAN -->
         {% if can_review %}
-        <form
-            method="POST"
-            action="{{ url_for('store.add_product_review', slug=product.get('slug_produk') or product.get('id_produk')) }}"
-            class="review-form"
-        >
-            <label for="rating-ulasan">Rating kamu</label>
-            <select id="rating-ulasan" name="ulasan" required>
-                <option value="">Pilih rating</option>
-                <option value="5">★★★★★ - Sangat puas</option>
-                <option value="4">★★★★ - Puas</option>
-                <option value="3">★★★ - Cukup</option>
-                <option value="2">★★ - Kurang puas</option>
-                <option value="1">★ - Tidak puas</option>
-            </select>
 
-         
-            <label for="komentar-ulasan">Komentar</label>
-            <textarea
-                id="komentar-ulasan"
-                name="komentar"
-                rows="4"
-                maxlength="1000"
-                placeholder="Ceritakan pengalaman kamu menggunakan produk ini..."
-            ></textarea>
-
-            <label for="foto-ulasan">Foto produk (opsional)</label>
-            <input
-                type="file"
-                id="foto-ulasan"
-                name="foto_ulasan"
-                accept="image/png,image/jpeg,image/webp"
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+                action="{{ url_for('store.add_product_review', slug=product.get('slug_produk') or product.get('id_produk')) }}"
+                class="review-form"
             >
 
-            <small>Format JPG, PNG, atau WEBP. Maksimal 5 MB.</small>
+                <label for="rating-ulasan">
+                    Rating kamu
+                </label>
 
+                <select
+                    id="rating-ulasan"
+                    name="ulasan"
+                    required
+                >
+                    <option value="">Pilih rating</option>
+                    <option value="5">★★★★★ - Sangat puas</option>
+                    <option value="4">★★★★ - Puas</option>
+                    <option value="3">★★★ - Cukup</option>
+                    <option value="2">★★ - Kurang puas</option>
+                    <option value="1">★ - Tidak puas</option>
+                </select>
 
-            <button type="submit">Kirim Ulasan</button>
-        </form>
+                <label for="komentar-ulasan">
+                    Komentar
+                </label>
+
+                <textarea
+                    id="komentar-ulasan"
+                    name="komentar"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="Ceritakan pengalaman kamu menggunakan produk ini..."
+                ></textarea>
+
+                <label for="foto-ulasan">
+                    Foto produk (opsional)
+                </label>
+
+                <input
+                    type="file"
+                    id="foto-ulasan"
+                    name="foto_ulasan"
+                    accept="image/png,image/jpeg,image/webp"
+                >
+
+                <small>
+                    Format JPG, PNG, atau WEBP. Maksimal 5 MB.
+                </small>
+
+                <button type="submit">
+                    Kirim Ulasan
+                </button>
+
+            </form>
+
         {% elif already_reviewed %}
-        <p>Kamu sudah pernah mengulas produk ini.</p>
+
+            <p>Kamu sudah pernah mengulas produk ini.</p>
+
         {% elif session.get('user_id') %}
-        <p>
-            Kamu dapat memberi ulasan setelah pesanan produk ini selesai
-            dan pembayarannya berhasil.
-        </p>
+
+            <p>
+                Kamu dapat memberikan ulasan setelah pesanan produk ini
+                selesai dan pembayarannya berhasil.
+            </p>
+
         {% else %}
-        <p>Silakan login dan selesaikan pesanan untuk memberi ulasan.</p>
+
+            <p>
+                Silakan login dan selesaikan pesanan untuk memberi ulasan.
+            </p>
+
         {% endif %}
 
+        <!-- DAFTAR ULASAN -->
         <div class="review-list">
+
             {% for review in reviews %}
-            <article class="review-item">
-                <strong>{{ review.get('nama_user', 'Pelanggan') }}</strong>
 
-                <p class="review-stars">
-                    {% for star in range(1, 6) %}
-                        {% if star <= (review.get('ulasan') or 0)|int %}
-                            ★
-                        {% else %}
-                            ☆
-                        {% endif %}
-                    {% endfor %}
-                </p>
+                <article class="review-item">
 
-                {% if review.get('komentar') %}
-                <p>{{ review.get('komentar') }}</p>
-                {% endif %}
+                    <strong>
+                        {{ review.get('nama_user', 'Pelanggan') }}
+                    </strong>
 
-                {% if review.get('created_at') %}
-                <small>{{ review.get('created_at') }}</small>
-                {% endif %}
-            </article>
+                    <p class="review-stars">
+
+                        {% for star in range(1, 6) %}
+
+                            {% if star <= (review.get('ulasan') or 0)|int %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </p>
+
+                    {% if review.get('komentar') %}
+
+                        <p>
+                            {{ review.get('komentar') }}
+                        </p>
+
+                    {% endif %}
+
+                    {% if review.get('created_at') %}
+
+                        <small>
+                            {{ review.get('created_at') }}
+                        </small>
+
+                    {% endif %}
+
+                </article>
+
             {% else %}
-            <p>Belum ada ulasan untuk produk ini.</p>
+
+                <p>Belum ada ulasan untuk produk ini.</p>
+
             {% endfor %}
+
         </div>
+
     </section>
 
+    <!-- PENUTUP -->
     <section class="detail-closing">
+
         <span class="closing-heart">
-            <i class="bi bi-balloon-heart-fill"></i>
+            <i class="bi bi-bookmark-star-fill"></i>
         </span>
-        <h2>Hal kecil, kebahagiaan besar.</h2>
-        <p>Temukan pilihan penuh cinta lainnya untuk si kecil.</p>
+
+        <h2>
+            Lengkapi Kebutuhan Akademikmu.
+        </h2>
+
+        <p>
+            Temukan berbagai perlengkapan sekolah dan kuliah
+            bersama CENDEKIA Store.
+        </p>
+
         <a href="{{ url_for('store.home') }}#produk">
-            Lihat produk lainnya
+            Lihat Produk Lainnya
             <i class="bi bi-arrow-right"></i>
         </a>
+
     </section>
 
 </main>
 
 {% include "store/partials/footer.html" %}
 
+
+<!-- JAVASCRIPT DETAIL PRODUK -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    // =====================================
+    // =========================================
     // GALERI GAMBAR PRODUK
-    // =====================================
+    // =========================================
+
     const mainImage = document.getElementById("main-product-image");
     const thumbnails = document.querySelectorAll(".detail-thumbnail");
 
     if (mainImage && thumbnails.length) {
+
         thumbnails.forEach(function (thumbnail) {
+
             thumbnail.addEventListener("click", function () {
+
                 const imageUrl = thumbnail.dataset.image;
 
                 if (!imageUrl) return;
@@ -512,121 +714,358 @@ document.addEventListener("DOMContentLoaded", function () {
                 mainImage.src = imageUrl;
 
                 thumbnails.forEach(function (item) {
+
                     item.classList.remove("active");
                     item.setAttribute("aria-pressed", "false");
+
                 });
 
                 thumbnail.classList.add("active");
                 thumbnail.setAttribute("aria-pressed", "true");
+
             });
+
         });
+
     }
 
-    // =====================================
-    // PILIHAN VARIAN, HARGA, DAN JUMLAH
-    // =====================================
+
+    // =========================================
+    // VARIAN, HARGA, STOK, DAN JUMLAH
+    // =========================================
+
     const variantSelect = document.getElementById("id_varian");
+
     const cartForm = document.querySelector(".detail-cart-form");
     const checkoutForm = document.querySelector(".detail-checkout-form");
+
     const quantityInput = document.getElementById("jumlah-produk");
     const checkoutQuantity = document.getElementById("jumlah-checkout");
+
     const mainPrice = document.getElementById("harga-produk-utama");
+    const stockInfo = document.getElementById("detail-stock-info");
+
+    const decreaseButton = document.getElementById("kurangi-jumlah");
+    const increaseButton = document.getElementById("tambah-jumlah");
+
 
     function formatRupiah(value) {
+
         return "Rp " + Number(value).toLocaleString("id-ID", {
             maximumFractionDigits: 0
         });
+
     }
 
+
     function syncVariantAndQuantity() {
+
         if (!variantSelect) return;
 
-        const selectedOption = variantSelect.options[variantSelect.selectedIndex];
+        const selectedOption = variantSelect.options[
+            variantSelect.selectedIndex
+        ];
+
         const selectedVariant = variantSelect.value;
 
-        // Sinkronkan varian ke form keranjang
+        const selectedPrice = selectedOption
+            ? selectedOption.dataset.harga
+            : "";
+
+        const selectedStock = selectedOption
+            ? parseInt(selectedOption.dataset.stok || "0", 10)
+            : 0;
+
+
+        // SINKRONISASI VARIAN KERANJANG
+
         if (cartForm) {
-            const cartVariant = cartForm.querySelector('input[name="id_varian"]');
+
+            const cartVariant = cartForm.querySelector(
+                'input[name="id_varian"]'
+            );
 
             if (cartVariant) {
                 cartVariant.value = selectedVariant;
             }
+
         }
 
-        // Sinkronkan varian ke form checkout
+
+        // SINKRONISASI VARIAN CHECKOUT
+
         if (checkoutForm) {
-            const checkoutVariant = checkoutForm.querySelector('input[name="id_varian"]');
+
+            const checkoutVariant = checkoutForm.querySelector(
+                'input[name="id_varian"]'
+            );
 
             if (checkoutVariant) {
                 checkoutVariant.value = selectedVariant;
             }
+
         }
 
-        // Samakan jumlah checkout dengan jumlah utama
-        if (quantityInput && checkoutQuantity) {
-            checkoutQuantity.value = quantityInput.value || "1";
+
+        // UPDATE HARGA
+
+        if (mainPrice && selectedVariant && selectedPrice !== "") {
+
+            mainPrice.textContent = formatRupiah(selectedPrice);
+
+            mainPrice.classList.remove("detail-price-unavailable");
+
         }
 
-        // Perbarui harga utama berdasarkan varian terpilih
-        if (mainPrice && selectedVariant && selectedOption) {
-            const selectedPrice = selectedOption.dataset.harga;
 
-            if (selectedPrice !== undefined && selectedPrice !== "") {
-                mainPrice.textContent = formatRupiah(selectedPrice);
-                mainPrice.classList.remove("detail-price-unavailable");
-            }
-        }
+        // KEMBALIKAN HARGA AWAL
 
-        // Kembalikan harga awal jika varian belum dipilih
         if (mainPrice && !selectedVariant) {
+
             const originalPrice = mainPrice.dataset.hargaAwal;
 
-            if (originalPrice) {
+            if (originalPrice !== "") {
+
                 mainPrice.textContent = formatRupiah(originalPrice);
+
             }
+
         }
+
+
+        // UPDATE STOK DAN JUMLAH
+
+        if (selectedVariant) {
+
+            if (stockInfo) {
+
+                stockInfo.textContent = "Stok tersedia: " + selectedStock;
+
+            }
+
+            if (quantityInput) {
+
+                quantityInput.max = Math.max(selectedStock, 1);
+
+                let quantity = parseInt(quantityInput.value || "1", 10);
+
+                if (quantity < 1) quantity = 1;
+
+                if (quantity > selectedStock) {
+                    quantity = selectedStock;
+                }
+
+                quantityInput.value = quantity;
+
+                if (selectedStock < 1) {
+                    quantityInput.value = 1;
+                }
+
+            }
+
+        } else {
+
+            if (stockInfo) {
+
+                stockInfo.textContent =
+                    "Silakan pilih varian produk terlebih dahulu.";
+
+            }
+
+            if (quantityInput) {
+
+                quantityInput.max = 99;
+                quantityInput.value = 1;
+
+            }
+
+        }
+
+
+        // SINKRONISASI JUMLAH CHECKOUT
+
+        if (quantityInput && checkoutQuantity) {
+
+            checkoutQuantity.value = quantityInput.value || "1";
+
+        }
+
     }
+
+
+    // EVENT PILIH VARIAN
 
     if (variantSelect) {
+
         variantSelect.addEventListener("change", syncVariantAndQuantity);
+
     }
+
+
+    // EVENT JUMLAH PRODUK
 
     if (quantityInput) {
-        quantityInput.addEventListener("input", syncVariantAndQuantity);
+
+        quantityInput.addEventListener("input", function () {
+
+            let quantity = parseInt(quantityInput.value || "1", 10);
+
+            const max = parseInt(quantityInput.max || "99", 10);
+
+            if (quantity < 1 || isNaN(quantity)) {
+                quantity = 1;
+            }
+
+            if (quantity > max) {
+                quantity = max;
+            }
+
+            quantityInput.value = quantity;
+
+            syncVariantAndQuantity();
+
+        });
+
     }
 
-    // Validasi sebelum menambahkan ke keranjang
+
+    // TOMBOL KURANGI JUMLAH
+
+    if (decreaseButton && quantityInput) {
+
+        decreaseButton.addEventListener("click", function () {
+
+            let quantity = parseInt(quantityInput.value || "1", 10);
+
+            if (quantity > 1) {
+
+                quantityInput.value = quantity - 1;
+
+            }
+
+            syncVariantAndQuantity();
+
+        });
+
+    }
+
+
+    // TOMBOL TAMBAH JUMLAH
+
+    if (increaseButton && quantityInput) {
+
+        increaseButton.addEventListener("click", function () {
+
+            let quantity = parseInt(quantityInput.value || "1", 10);
+
+            const max = parseInt(quantityInput.max || "99", 10);
+
+            if (quantity < max) {
+
+                quantityInput.value = quantity + 1;
+
+            }
+
+            syncVariantAndQuantity();
+
+        });
+
+    }
+
+
+    // =========================================
+    // VALIDASI KERANJANG DAN CHECKOUT
+    // =========================================
+
+    function validatePurchase(event) {
+
+        syncVariantAndQuantity();
+
+        if (!variantSelect || !variantSelect.value) {
+
+            event.preventDefault();
+
+            alert("Pilih varian produk terlebih dahulu.");
+
+            return;
+
+        }
+
+        const selectedOption = variantSelect.options[
+            variantSelect.selectedIndex
+        ];
+
+        const stock = parseInt(
+            selectedOption.dataset.stok || "0",
+            10
+        );
+
+        const quantity = parseInt(
+            quantityInput.value || "1",
+            10
+        );
+
+        if (stock < 1) {
+
+            event.preventDefault();
+
+            alert("Maaf, varian produk ini sedang habis.");
+
+            return;
+
+        }
+
+        if (quantity > stock) {
+
+            event.preventDefault();
+
+            alert("Jumlah pembelian melebihi stok yang tersedia.");
+
+            return;
+
+        }
+
+        if (quantity < 1 || isNaN(quantity)) {
+
+            event.preventDefault();
+
+            alert("Jumlah produk minimal 1.");
+
+            return;
+
+        }
+
+    }
+
+
     if (cartForm) {
-        cartForm.addEventListener("submit", function (event) {
-            syncVariantAndQuantity();
 
-            if (!variantSelect || !variantSelect.value) {
-                event.preventDefault();
-                alert("Pilih varian produk terlebih dahulu.");
-            }
-        });
+        cartForm.addEventListener("submit", validatePurchase);
+
     }
 
-    // Validasi sebelum checkout
+
     if (checkoutForm) {
-        checkoutForm.addEventListener("submit", function (event) {
-            syncVariantAndQuantity();
 
-            if (!variantSelect || !variantSelect.value) {
-                event.preventDefault();
-                alert("Pilih varian produk terlebih dahulu.");
-            }
-        });
+        checkoutForm.addEventListener("submit", validatePurchase);
+
     }
+
 
     syncVariantAndQuantity();
+
 });
 </script>
 
+
+<!-- JAVASCRIPT TAMBAHAN -->
 <script src="{{ url_for('static', filename='js/product-detail.js') }}"></script>
 
+
+<!-- WISHLIST -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const form = document.getElementById("detail-wishlist-form");
 
     if (!form) return;
@@ -635,7 +1074,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const icon = button.querySelector("i");
     const label = button.querySelector("span");
 
+
     form.addEventListener("submit", async function (event) {
+
         event.preventDefault();
 
         if (button.disabled || button.dataset.loading === "true") {
@@ -645,47 +1086,83 @@ document.addEventListener("DOMContentLoaded", function () {
         button.dataset.loading = "true";
 
         const originalText = label.textContent.trim();
+
         button.disabled = true;
         label.textContent = "Menyimpan...";
 
+
         try {
+
             const response = await fetch(form.action, {
+
                 method: "POST",
+
                 headers: {
                     "X-Requested-With": "XMLHttpRequest"
                 },
+
                 redirect: "follow"
+
             });
 
+
             if (!response.ok) {
+
                 throw new Error("Gagal menyimpan wishlist.");
+
             }
 
-            // Route lama menggunakan redirect setelah menyimpan.
-            // Periksa halaman hasil agar redirect login tidak dianggap sukses.
+
+            // CEK REDIRECT LOGIN
+
             if (response.url.includes("/login")) {
+
                 window.location.href = response.url;
+
                 return;
+
             }
+
+
+            // UPDATE TAMPILAN WISHLIST
 
             icon.classList.remove("bi-heart");
             icon.classList.add("bi-heart-fill");
+
             button.classList.add("is-in-wishlist");
+
             button.setAttribute("aria-pressed", "true");
-            button.setAttribute("aria-label", "Produk sudah ada di wishlist");
+
+            button.setAttribute(
+                "aria-label",
+                "Produk sudah ada di wishlist"
+            );
+
             label.textContent = "Sudah di Wishlist";
 
+
         } catch (error) {
+
             label.textContent = originalText;
-            alert("Wishlist gagal diperbarui. Silakan coba lagi.");
+
+            alert(
+                "Wishlist gagal diperbarui. Silakan coba lagi."
+            );
+
         } finally {
+
             delete button.dataset.loading;
 
             if (button.getAttribute("aria-pressed") !== "true") {
+
                 button.disabled = false;
+
             }
+
         }
+
     });
+
 });
 </script>
 

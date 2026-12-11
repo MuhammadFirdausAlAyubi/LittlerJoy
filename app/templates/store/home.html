@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="id">
 <head>
@@ -22,6 +21,120 @@
     <!-- CSS khusus footer -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/footer.css') }}">
+
+    <!-- PENYESUAIAN BANNER CENDEKIA -->
+    <style>
+        .hero.hero-cendekia {
+            width: calc(100% - 32px) !important;
+            max-width: 1100px !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 8px auto 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            aspect-ratio: auto !important;
+        }
+
+        .hero.hero-cendekia::before,
+        .hero.hero-cendekia::after,
+        .hero-cendekia .hero-carousel::before,
+        .hero-cendekia .hero-carousel::after,
+        .hero-cendekia .hero-slide::before,
+        .hero-cendekia .hero-slide::after,
+        .hero-cendekia .hero-visual::before,
+        .hero-cendekia .hero-visual::after {
+            display: none !important;
+            content: none !important;
+        }
+
+        .hero-cendekia .hero-carousel {
+            position: relative;
+            width: 100%;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+            background: transparent !important;
+            aspect-ratio: auto !important;
+        }
+
+        .hero-cendekia .hero-slide {
+            position: relative !important;
+            inset: auto !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+            background: transparent !important;
+            aspect-ratio: auto !important;
+        }
+
+        .hero-cendekia .hero-visual {
+            position: relative !important;
+            display: block !important;
+            width: 100% !important;
+            max-width: none !important;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            aspect-ratio: auto !important;
+        }
+
+        .hero-cendekia .hero-visual img {
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            object-fit: contain !important;
+            border-radius: 16px;
+        }
+
+        /* RAPATKAN JARAK BANNER DAN KATEGORI */
+        .hero.hero-cendekia {
+            margin-bottom: 0 !important;
+        }
+
+        .hero-cendekia + #kategori,
+        #kategori.section {
+            margin-top: 0 !important;
+            padding-top: 12px !important;
+            min-height: 0 !important;
+        }
+
+        .hero-cendekia + #kategori .section-heading,
+        #kategori .section-heading {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .hero.hero-cendekia {
+                width: calc(100% - 24px) !important;
+                margin: 6px auto 0 !important;
+            }
+
+            .hero-cendekia .hero-visual img {
+                border-radius: 10px;
+            }
+
+            .hero-cendekia + #kategori,
+            #kategori.section {
+                padding-top: 10px !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -32,128 +145,29 @@
 
 <main>
 
-    <!-- BANNER UTAMA -->
-    <section class="container hero"
+    <!-- BANNER UTAMA CENDEKIA STORE -->
+    <section class="container hero hero-cendekia"
              id="promo"
-             aria-label="Promo LittleJoy">
+             aria-label="CENDEKIA Store">
 
         <div class="hero-carousel">
 
-            <article class="hero-slide slide-one active">
-
-                <div class="hero-copy">
-                    <span class="pill">Koleksi bayi LittleJoy</span>
-
-                    <h1>Awal kecil, kenangan indah.</h1>
-
-                    <p>
-                        Pakaian dan kebutuhan nyaman untuk menemani
-                        tumbuh kembang si kecil.
-                    </p>
-
-                    <a class="btn btn-primary" href="#kategori">
-                        Jelajahi koleksi
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
+            <article class="hero-slide active">
 
                 <div class="hero-visual">
-                    <img src="{{ url_for('static', filename='img/hero-1.jpg') }}"
-                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=1600&q=85'"
-                         alt="Bayi tersenyum bersama perlengkapannya"
-                         width="1600"
-                         height="1000"
-                         fetchpriority="high">
+
+                    <img
+                        src="{{ url_for('static', filename='images/img/banner-cendekia.jpeg') }}"
+                        alt="CENDEKIA Store - Your Shopping Solution"
+                        fetchpriority="high"
+                    >
+
                 </div>
 
             </article>
-
-            <article class="hero-slide slide-two">
-
-                <div class="hero-copy">
-                    <span class="pill">Pakaian nyaman</span>
-
-                    <h1>Nyaman di setiap petualangan.</h1>
-
-                    <p>
-                        Pilih pakaian dan perlengkapan untuk aktivitas
-                        si kecil setiap hari.
-                    </p>
-
-                    <a class="btn btn-primary" href="#produk">
-                        Lihat produk
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-
-                <div class="hero-visual">
-                    <i class="bi bi-balloon-heart-fill hero-fallback"
-                       aria-hidden="true"></i>
-
-                    <img src="{{ url_for('static', filename='img/hero-2.jpg') }}"
-                         onerror="this.style.display='none'"
-                         alt="Anak bermain dengan perlengkapan nyaman"
-                         width="1600"
-                         height="1000">
-                </div>
-
-            </article>
-
-            <article class="hero-slide slide-three">
-
-                <div class="hero-copy">
-                    <span class="pill">Penuh cinta</span>
-
-                    <h1>Semua kebutuhan si kecil, di satu tempat.</h1>
-
-                    <p>
-                        Jelajahi berbagai pilihan untuk mendukung setiap
-                        momen tumbuh kembangnya.
-                    </p>
-
-                    <a class="btn btn-primary" href="#kategori">
-                        Temukan favoritmu
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-
-                <div class="hero-visual">
-                    <img src="{{ url_for('static', filename='img/hero-3.jpg') }}"
-                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=1600&q=85'"
-                         alt="Momen bahagia bersama si kecil"
-                         width="1600"
-                         height="1000">
-                </div>
-
-            </article>
-
-            <button class="hero-arrow hero-prev"
-                    type="button"
-                    aria-label="Banner sebelumnya">
-                <i class="bi bi-chevron-left"></i>
-            </button>
-
-            <button class="hero-arrow hero-next"
-                    type="button"
-                    aria-label="Banner berikutnya">
-                <i class="bi bi-chevron-right"></i>
-            </button>
-
-            <div class="hero-dots">
-                <button class="hero-dot active"
-                        type="button"
-                        aria-label="Banner 1"></button>
-
-                <button class="hero-dot"
-                        type="button"
-                        aria-label="Banner 2"></button>
-
-                <button class="hero-dot"
-                        type="button"
-                        aria-label="Banner 3"></button>
-            </div>
 
         </div>
+
     </section>
 
     <!-- KATEGORI -->
@@ -190,20 +204,24 @@
                 {% set cat_id = category.get('id_kategori') %}
                 {% set cat_photo = category.get('gambar_kategori') or category.get('url_gambar') %}
 
-                {% if 'pakaian' in cat_key or 'baju' in cat_key %}
-                    {% set cat_icon = 'bi-handbag' %}
-                {% elif 'makan' in cat_key or 'minum' in cat_key %}
-                    {% set cat_icon = 'bi-cup-straw' %}
-                {% elif 'perawatan' in cat_key or 'mandi' in cat_key %}
-                    {% set cat_icon = 'bi-droplet-half' %}
-                {% elif 'stroller' in cat_key or 'car seat' in cat_key or 'bepergian' in cat_key %}
-                    {% set cat_icon = 'bi-truck' %}
-                {% elif 'tidur' in cat_key or 'kamar' in cat_key %}
-                    {% set cat_icon = 'bi-moon-stars' %}
-                {% elif 'mainan' in cat_key or 'edukasi' in cat_key %}
-                    {% set cat_icon = 'bi-puzzle' %}
+                {% if 'alat tulis' in cat_key or 'tulis' in cat_key %}
+                    {% set cat_icon = 'bi-pencil-square' %}
+                {% elif 'buku' in cat_key or 'catatan' in cat_key %}
+                    {% set cat_icon = 'bi-journal-bookmark' %}
+                {% elif 'tas' in cat_key or 'aksesori' in cat_key or 'aksesoris' in cat_key %}
+                    {% if 'teknologi' in cat_key %}
+                        {% set cat_icon = 'bi-headphones' %}
+                    {% else %}
+                        {% set cat_icon = 'bi-backpack' %}
+                    {% endif %}
+                {% elif 'akademik' in cat_key or 'peralatan' in cat_key %}
+                    {% set cat_icon = 'bi-calculator' %}
+                {% elif 'presentasi' in cat_key %}
+                    {% set cat_icon = 'bi-easel2' %}
+                {% elif 'laptop' in cat_key or 'komputer' in cat_key or 'elektronik' in cat_key %}
+                    {% set cat_icon = 'bi-laptop' %}
                 {% else %}
-                    {% set cat_icon = 'bi-balloon-heart' %}
+                    {% set cat_icon = 'bi-grid' %}
                 {% endif %}
 
                 <a class="category-item tone-{{ loop.index0 % 4 }}{% if active_category|string == cat_id|string %} is-active{% endif %}"
@@ -249,8 +267,8 @@
             </span>
 
             <span class="tile-text">
-                <strong>Pilihan hadiah</strong>
-                <small>Cocok untuk menyambut si kecil</small>
+                <strong>Pilihan peralatan</strong>
+                <small>Cocok untuk menyambut perkuliahan</small>
             </span>
 
             <i class="bi bi-arrow-right tile-arrow"></i>
@@ -282,7 +300,7 @@
                     {% elif active_category_name %}
                         {{ active_category_name }}
                     {% else %}
-                        Produk pilihan untuk si kecil
+                        Produk pilihan untuk mahasiswa
                     {% endif %}
                 </h2>
 
@@ -292,7 +310,7 @@
                     {% elif active_category_name %}
                         Semua produk dalam kategori ini.
                     {% else %}
-                        Produk yang tersedia di toko LittleJoy.
+                        Produk yang tersedia di CendekiaStore.
                     {% endif %}
                 </p>
             </div>
@@ -313,7 +331,6 @@
 
         <div class="product-grid">
 
-          
 {% for product in products %}
     <article class="product-card">
 
@@ -391,7 +408,6 @@
     </div>
 {% endfor %}
 
-
         </div>
     </section>
 
@@ -401,8 +417,8 @@
             <i class="bi bi-balloon-heart-fill closing-icon"
                aria-hidden="true"></i>
 
-            <h2>Hal-hal kecil, kebahagiaan yang besar.</h2>
-            <p>Mulai belanja kebutuhan si kecil hari ini.</p>
+            <h2>Kesuksesan diawali proses belajar yang kuat.</h2>
+            <p>Penuhi kebutuhan belajarmu di CendekiaStore</p>
 
             <a class="btn btn-primary" href="#produk">
                 Temukan produk favoritmu

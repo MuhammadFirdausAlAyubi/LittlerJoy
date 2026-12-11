@@ -1,6 +1,8 @@
 
 <header class="app-header navbar navbar-expand">
     <div class="container-fluid header-inner">
+
+        <!-- Tombol Sidebar -->
         <button class="btn btn-light header-menu-button"
                 type="button"
                 data-lte-toggle="sidebar"
@@ -8,6 +10,7 @@
             <i class="bi bi-list"></i>
         </button>
 
+        <!-- Pencarian Data -->
         <form class="admin-search"
               action="{{ url_for('admin.table_list', table_name='tb_produk') }}"
               method="get">
@@ -18,12 +21,17 @@
                    aria-label="Cari data">
         </form>
 
+        <!-- Profil Admin -->
         <div class="admin-profile">
-            <div class="admin-avatar">A</div>
+            <div class="admin-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
             <div class="admin-profile-info">
-                <div class="fw-semibold">Admin LittleJoy</div>
+                <div class="fw-semibold">Admin CENDEKIA Store</div>
                 <small>Administrator</small>
             </div>
         </div>
+
     </div>
 </header>

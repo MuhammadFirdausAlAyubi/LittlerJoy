@@ -1,10 +1,8 @@
-
 import os
 import uuid
 from pathlib import Path
 from datetime import date, datetime, time
 from decimal import Decimal, InvalidOperation
-
 
 from flask import (
     Blueprint,
@@ -27,6 +25,9 @@ from sqlalchemy import (
     insert,
     update,
     delete,
+    String,
+    cast,
+    or_,
 )
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -35,20 +36,21 @@ from app.extensions import db
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
+
 @admin_bp.before_request
 def protect_admin_routes():
-    # Pengguna yang belum login harus masuk melalui halaman login.
+    """Melindungi seluruh halaman admin."""
     if not session.get("user_id"):
         flash("Silakan login terlebih dahulu.", "warning")
         return redirect(url_for("auth.login"))
 
-    # Hanya akun admin yang boleh membuka route admin.
     if session.get("user_role") != "admin":
         abort(403)
 
 
-# TABEL DATABASE LITTLEJOY
-
+# =========================================================
+# KONFIGURASI TABEL DATABASE CENDEKIA STORE
+# =========================================================
 
 TABLES = {
     "tb_produk": "Produk",
@@ -64,9 +66,9 @@ TABLES = {
 }
 
 
-
+# =========================================================
 # LABEL KOLOM
-
+# =========================================================
 
 COLUMN_LABELS = {
     "id_kategori": "ID Kategori",
@@ -134,7 +136,18 @@ COLUMN_LABELS = {
 }
 
 
+# Kolom yang tidak ditampilkan pada tabel daftar.
 HIDDEN_COLUMNS = {
+    "password_user",
+    "oauth_google_id",
+    "snap_token",
+}
+
+
+# Kolom sensitif yang tidak boleh diedit melalui CRUD generik.
+# Password harus dikelola melalui proses autentikasi khusus
+# agar selalu diproses menggunakan hashing.
+PROTECTED_COLUMNS = {
     "password_user",
     "oauth_google_id",
     "snap_token",
@@ -160,20 +173,30 @@ AUTO_FIELDS = {
 }
 
 
+# Tabel yang tidak boleh dihapus melalui CRUD generik.
 DELETE_BLOCKED = {
     "tb_user",
     "tb_pesanan",
 }
 
 
+# =========================================================
 # KONFIGURASI UPLOAD GAMBAR
+# =========================================================
 
-ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+ALLOWED_IMAGE_EXTENSIONS = {
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+}
+
 MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
 
 
 def save_product_image(file_storage):
     """Simpan gambar produk ke app/static/images/products/."""
+
     if not file_storage or not file_storage.filename:
         return None
 
@@ -203,6 +226,7 @@ def save_product_image(file_storage):
         / "images"
         / "products"
     )
+
     upload_folder.mkdir(parents=True, exist_ok=True)
 
     destination = upload_folder / filename
@@ -218,6 +242,7 @@ def get_product_image_table():
 
 def get_product_image(product_id):
     """Ambil satu gambar yang terhubung dengan produk."""
+
     image_table = get_product_image_table()
 
     with db.engine.connect() as connection:
@@ -233,6 +258,7 @@ def get_product_image(product_id):
 
 def save_product_image_record(connection, product_id, image_path):
     """Simpan atau perbarui gambar produk di database."""
+
     image_table = get_product_image_table()
 
     existing = connection.execute(
@@ -257,9 +283,13 @@ def save_product_image_record(connection, product_id, image_path):
         )
 
 
+# =========================================================
 # HELPER DATABASE
+# =========================================================
 
 def get_table(table_name):
+    """Mengambil struktur tabel berdasarkan daftar yang diizinkan."""
+
     if table_name not in TABLES:
         abort(404)
 
@@ -289,10 +319,21 @@ def get_column_type(column):
 
 
 def editable_columns(table, editing=False):
+    """
+    Mengambil kolom yang boleh digunakan pada form tambah/edit.
+
+    Kolom otomatis dan sensitif tidak boleh diedit melalui
+    CRUD generik.
+    """
+
     result = []
 
     for column in table.columns:
+
         if column.name in AUTO_FIELDS:
+            continue
+
+        if column.name in PROTECTED_COLUMNS:
             continue
 
         if column.computed is not None:
@@ -315,6 +356,7 @@ def get_foreign_options(columns):
     Label pilihan menggunakan nama kategori, nama produk,
     nama pengguna, atau kode pesanan jika tersedia.
     """
+
     options = {}
 
     preferred_labels = [
@@ -327,6 +369,7 @@ def get_foreign_options(columns):
     ]
 
     for column in columns:
+
         if not column.foreign_keys:
             continue
 
@@ -366,6 +409,8 @@ def get_foreign_options(columns):
 
 
 def convert_value(column, raw):
+    """Mengubah input form sesuai tipe data kolom database."""
+
     if raw == "":
         if column.nullable or column.default is not None:
             return None
@@ -387,7 +432,9 @@ def convert_value(column, raw):
         try:
             return Decimal(raw)
         except InvalidOperation as exc:
-            raise ValueError("Nilai angka tidak valid.") from exc
+            raise ValueError(
+                "Nilai angka tidak valid."
+            ) from exc
 
     if kind is datetime:
         return datetime.fromisoformat(raw)
@@ -402,6 +449,8 @@ def convert_value(column, raw):
 
 
 def collect_form_data(columns):
+    """Mengambil dan mengonversi data dari form."""
+
     values = {}
 
     for column in columns:
@@ -418,9 +467,12 @@ def collect_form_data(columns):
 
 
 def dashboard_counts():
+    """Menghitung jumlah data pada setiap tabel."""
+
     result = {}
 
     with db.engine.connect() as connection:
+
         for table_name, label in TABLES.items():
             table = get_table(table_name)
 
@@ -436,10 +488,13 @@ def dashboard_counts():
     return result
 
 
+# =========================================================
 # DASHBOARD
+# =========================================================
 
 @admin_bp.route("/dashboard")
 def dashboard():
+
     try:
         counts = dashboard_counts()
 
@@ -463,24 +518,304 @@ def dashboard():
         counts=counts,
     )
 
+# =========================================================
+# MANAJEMEN PESANAN
+# =========================================================
 
-# DAFTAR DATA
+ORDER_STATUSES = {
+    "menunggu_pembayaran",
+    "diproses",
+    "dikirim",
+    "selesai",
+    "dibatalkan",
+}
 
-@admin_bp.route("/<table_name>")
-def table_list(table_name):
-    table = get_table(table_name)
-    primary_key = get_primary_key(table)
+
+@admin_bp.route("/pesanan")
+def orders_list():
+    """Menampilkan seluruh pesanan untuk admin."""
+
+    order_table = get_table("tb_pesanan")
+    user_table = get_table("tb_user")
 
     page = max(request.args.get("page", 1, type=int), 1)
     per_page = 20
+    search_query = request.args.get("q", "").strip()
+
+    query = (
+        select(
+            order_table,
+            user_table.c.nama_user.label("nama_pelanggan"),
+            user_table.c.email_user.label("email_pelanggan"),
+        )
+        .select_from(
+            order_table.outerjoin(
+                user_table,
+                order_table.c.id_user == user_table.c.id_user,
+            )
+        )
+    )
+
+    count_query = select(func.count()).select_from(
+        order_table.outerjoin(
+            user_table,
+            order_table.c.id_user == user_table.c.id_user,
+        )
+    )
+
+    if search_query:
+        keyword = f"%{search_query}%"
+
+        condition = or_(
+            cast(order_table.c.kode_pesanan, String).ilike(keyword),
+            cast(order_table.c.status_pesanan, String).ilike(keyword),
+            cast(order_table.c.status_pembayaran, String).ilike(keyword),
+            cast(user_table.c.nama_user, String).ilike(keyword),
+            cast(user_table.c.email_user, String).ilike(keyword),
+        )
+
+        query = query.where(condition)
+        count_query = count_query.where(condition)
 
     with db.engine.connect() as connection:
+        total = connection.execute(count_query).scalar_one()
+
+        total_pages = (total + per_page - 1) // per_page
+
+        if total_pages > 0 and page > total_pages:
+            page = total_pages
+
+        orders = connection.execute(
+            query
+            .order_by(order_table.c.id_pesanan.desc())
+            .limit(per_page)
+            .offset((page - 1) * per_page)
+        ).mappings().all()
+
+    return render_template(
+        "admin/pages/orders_list.html",
+        orders=orders,
+        page=page,
+        per_page=per_page,
+        total=total,
+        total_pages=total_pages,
+        search_query=search_query,
+    )
+
+
+@admin_bp.route("/pesanan/<int:order_id>")
+def order_detail(order_id):
+    """Menampilkan detail satu pesanan."""
+
+    order_table = get_table("tb_pesanan")
+    user_table = get_table("tb_user")
+    detail_table = get_table("tb_detail_pesanan")
+    variant_table = get_table("tb_varian_produk")
+    product_table = get_table("tb_produk")
+
+    with db.engine.connect() as connection:
+
+        order = connection.execute(
+            select(
+                order_table,
+                user_table.c.nama_user.label("nama_pelanggan"),
+                user_table.c.email_user.label("email_pelanggan"),
+                user_table.c.no_telepon.label("telepon_pelanggan"),
+            )
+            .select_from(
+                order_table.outerjoin(
+                    user_table,
+                    order_table.c.id_user == user_table.c.id_user,
+                )
+            )
+            .where(order_table.c.id_pesanan == order_id)
+        ).mappings().first()
+
+        if order is None:
+            abort(404)
+
+        items = connection.execute(
+            select(
+                detail_table,
+                product_table.c.nama_produk,
+                variant_table.c.ukuran_produk,
+                variant_table.c.warna_produk,
+            )
+            .select_from(
+                detail_table
+                .join(
+                    variant_table,
+                    detail_table.c.id_varian == variant_table.c.id_varian,
+                )
+                .join(
+                    product_table,
+                    variant_table.c.id_produk == product_table.c.id_produk,
+                )
+            )
+            .where(detail_table.c.id_pesanan == order_id)
+            .order_by(detail_table.c.id_detail_pesanan.asc())
+        ).mappings().all()
+
+    return render_template(
+        "admin/pages/order_detail.html",
+        order=dict(order),
+        items=items,
+        order_statuses=ORDER_STATUSES,
+    )
+
+
+@admin_bp.route(
+    "/pesanan/<int:order_id>/update",
+    methods=["POST"],
+)
+def order_update(order_id):
+    """Memperbarui status dan informasi pengiriman pesanan."""
+
+    order_table = get_table("tb_pesanan")
+
+    status_pesanan = request.form.get(
+        "status_pesanan", ""
+    ).strip()
+
+    kurir = request.form.get("kurir", "").strip()
+    no_resi = request.form.get("no_resi", "").strip()
+
+    if status_pesanan not in ORDER_STATUSES:
+        flash("Status pesanan tidak valid.", "danger")
+        return redirect(
+            url_for("admin.order_detail", order_id=order_id)
+        )
+
+    if status_pesanan == "dikirim" and not kurir:
+        flash("Nama kurir wajib diisi saat pesanan dikirim.", "warning")
+        return redirect(
+            url_for("admin.order_detail", order_id=order_id)
+        )
+
+    if status_pesanan == "dikirim" and not no_resi:
+        flash("Nomor resi wajib diisi saat pesanan dikirim.", "warning")
+        return redirect(
+            url_for("admin.order_detail", order_id=order_id)
+        )
+
+    try:
+        with db.engine.begin() as connection:
+
+            existing = connection.execute(
+                select(order_table.c.id_pesanan)
+                .where(order_table.c.id_pesanan == order_id)
+            ).first()
+
+            if existing is None:
+                abort(404)
+
+            connection.execute(
+                update(order_table)
+                .where(order_table.c.id_pesanan == order_id)
+                .values(
+                    status_pesanan=status_pesanan,
+                    kurir=kurir or None,
+                    no_resi=no_resi or None,
+                )
+            )
+
+        flash("Pesanan berhasil diperbarui.", "success")
+
+    except SQLAlchemyError:
+        current_app.logger.exception(
+            "Gagal memperbarui pesanan %s.", order_id
+        )
+        flash("Gagal memperbarui data pesanan.", "danger")
+
+    return redirect(
+        url_for("admin.order_detail", order_id=order_id)
+    )
+
+# =========================================================
+# DAFTAR DATA
+# =========================================================
+
+@admin_bp.route("/<table_name>")
+def table_list(table_name):
+
+    table = get_table(table_name)
+    primary_key = get_primary_key(table)
+
+    # Ambil kata kunci pencarian.
+    search_query = request.args.get("q", "").strip()
+
+    # Pagination.
+    page = max(
+        request.args.get("page", 1, type=int),
+        1,
+    )
+
+    per_page = 20
+
+    # Kolom yang tidak boleh digunakan untuk pencarian.
+    excluded_search_columns = (
+        HIDDEN_COLUMNS | PROTECTED_COLUMNS
+    )
+
+    # Siapkan kondisi pencarian.
+    search_conditions = []
+
+    if search_query:
+
+        keyword = f"%{search_query}%"
+
+        for column in table.columns:
+
+            # Hindari pencarian pada kolom sensitif.
+            if column.name in excluded_search_columns:
+                continue
+
+            # Hindari kolom binary atau tipe yang tidak sesuai.
+            if column.type.python_type in (bytes, bytearray):
+                continue
+
+            try:
+                search_conditions.append(
+                    cast(column, String).ilike(keyword)
+                )
+            except (AttributeError, NotImplementedError):
+                continue
+
+    # Query jumlah data sesuai pencarian.
+    count_query = select(
+        func.count()
+    ).select_from(table)
+
+    # Query daftar data sesuai pencarian.
+    data_query = select(table)
+
+    if search_conditions:
+
+        filter_condition = or_(*search_conditions)
+
+        count_query = count_query.where(filter_condition)
+        data_query = data_query.where(filter_condition)
+
+    with db.engine.connect() as connection:
+
+        # Hitung total hasil pencarian.
         total = connection.execute(
-            select(func.count()).select_from(table)
+            count_query
         ).scalar_one()
 
+        # Hitung jumlah halaman.
+        total_pages = (
+            (total + per_page - 1) // per_page
+        )
+
+        # Jika halaman melebihi jumlah halaman,
+        # arahkan ke halaman terakhir yang tersedia.
+        if total_pages > 0 and page > total_pages:
+            page = total_pages
+
+        # Ambil data berdasarkan halaman.
         rows = connection.execute(
-            select(table)
+            data_query
             .order_by(primary_key.desc())
             .limit(per_page)
             .offset((page - 1) * per_page)
@@ -496,20 +831,27 @@ def table_list(table_name):
         page=page,
         total=total,
         per_page=per_page,
+        total_pages=total_pages,
+        search_query=search_query,
         can_delete=table_name not in DELETE_BLOCKED,
         column_labels=COLUMN_LABELS,
         hidden_columns=HIDDEN_COLUMNS,
     )
-
-
+# =========================================================
 # TAMBAH DATA
+# =========================================================
 
-@admin_bp.route("/<table_name>/tambah", methods=["GET", "POST"])
+@admin_bp.route(
+    "/<table_name>/tambah",
+    methods=["GET", "POST"],
+)
 def table_create(table_name):
+
     table = get_table(table_name)
     columns = editable_columns(table)
 
     if request.method == "POST":
+
         saved_image_path = None
 
         try:
@@ -521,13 +863,17 @@ def table_create(table_name):
                     and column.name == "url_gambar"
                 )
             ]
+
             values = collect_form_data(form_columns)
 
             if table_name in ("tb_produk", "tb_gambar_produk"):
+
                 uploaded_file = request.files.get("gambar_produk")
 
                 if not uploaded_file or not uploaded_file.filename:
-                    raise ValueError("Gambar produk wajib dipilih.")
+                    raise ValueError(
+                        "Gambar produk wajib dipilih."
+                    )
 
                 saved_image_path = save_product_image(uploaded_file)
 
@@ -535,11 +881,13 @@ def table_create(table_name):
                     values["url_gambar"] = saved_image_path
 
             with db.engine.begin() as connection:
+
                 result = connection.execute(
                     insert(table).values(**values)
                 )
 
                 if table_name == "tb_produk" and saved_image_path:
+
                     product_id = result.inserted_primary_key[0]
 
                     if product_id is None:
@@ -553,7 +901,10 @@ def table_create(table_name):
                         saved_image_path,
                     )
 
-            flash("Data berhasil ditambahkan.", "success")
+            flash(
+                "Data berhasil ditambahkan.",
+                "success",
+            )
 
             return redirect(
                 url_for(
@@ -562,21 +913,30 @@ def table_create(table_name):
                 )
             )
 
-        except (ValueError, TypeError, SQLAlchemyError):
+        except (
+            ValueError,
+            TypeError,
+            SQLAlchemyError,
+        ):
+
             current_app.logger.exception(
-                "Gagal menambahkan data ke %s.", table_name
+                "Gagal menambahkan data ke %s.",
+                table_name,
             )
 
             # Bersihkan file jika penyimpanan database gagal.
             if saved_image_path:
+
                 try:
                     image_path = (
                         Path(current_app.root_path)
                         / "static"
                         / saved_image_path
                     )
+
                     if image_path.exists():
                         image_path.unlink()
+
                 except OSError:
                     current_app.logger.exception(
                         "Gagal membersihkan file gambar."
@@ -600,18 +960,22 @@ def table_create(table_name):
     )
 
 
+# =========================================================
 # EDIT DATA
+# =========================================================
 
 @admin_bp.route(
     "/<table_name>/<record_id>/edit",
     methods=["GET", "POST"],
 )
 def table_edit(table_name, record_id):
+
     table = get_table(table_name)
     primary_key = get_primary_key(table)
     columns = editable_columns(table, editing=True)
 
     with db.engine.connect() as connection:
+
         row = connection.execute(
             select(table).where(primary_key == record_id)
         ).mappings().first()
@@ -623,15 +987,18 @@ def table_edit(table_name, record_id):
 
     # Siapkan gambar saat ini untuk preview pada form edit produk.
     if table_name == "tb_produk":
+
         image_record = get_product_image(record_id)
 
         if image_record:
+
             image_path = image_record.get("url_gambar")
 
             if image_path and image_path.startswith(
                 ("http://", "https://")
             ):
                 row["gambar_toko"] = image_path
+
             elif image_path:
                 row["gambar_toko"] = url_for(
                     "static",
@@ -639,6 +1006,7 @@ def table_edit(table_name, record_id):
                 )
 
     if request.method == "POST":
+
         saved_image_path = None
 
         try:
@@ -651,18 +1019,24 @@ def table_edit(table_name, record_id):
                     and column.name == "url_gambar"
                 )
             ]
+
             values = collect_form_data(form_columns)
 
             if table_name in ("tb_produk", "tb_gambar_produk"):
+
                 uploaded_file = request.files.get("gambar_produk")
 
                 if uploaded_file and uploaded_file.filename:
-                    saved_image_path = save_product_image(uploaded_file)
+
+                    saved_image_path = save_product_image(
+                        uploaded_file
+                    )
 
                     if table_name == "tb_gambar_produk":
                         values["url_gambar"] = saved_image_path
 
             with db.engine.begin() as connection:
+
                 if values:
                     connection.execute(
                         update(table)
@@ -671,13 +1045,17 @@ def table_edit(table_name, record_id):
                     )
 
                 if table_name == "tb_produk" and saved_image_path:
+
                     save_product_image_record(
                         connection,
                         record_id,
                         saved_image_path,
                     )
 
-            flash("Data berhasil diperbarui.", "success")
+            flash(
+                "Data berhasil diperbarui.",
+                "success",
+            )
 
             return redirect(
                 url_for(
@@ -686,21 +1064,30 @@ def table_edit(table_name, record_id):
                 )
             )
 
-        except (ValueError, TypeError, SQLAlchemyError):
+        except (
+            ValueError,
+            TypeError,
+            SQLAlchemyError,
+        ):
+
             current_app.logger.exception(
-                "Gagal memperbarui data %s.", table_name
+                "Gagal memperbarui data %s.",
+                table_name,
             )
 
             # Jangan biarkan file baru tertinggal jika proses gagal.
             if saved_image_path:
+
                 try:
                     image_path = (
                         Path(current_app.root_path)
                         / "static"
                         / saved_image_path
                     )
+
                     if image_path.exists():
                         image_path.unlink()
+
                 except OSError:
                     current_app.logger.exception(
                         "Gagal membersihkan file gambar."
@@ -724,15 +1111,18 @@ def table_edit(table_name, record_id):
     )
 
 
-
+# =========================================================
 # HAPUS DATA
+# =========================================================
 
 @admin_bp.route(
     "/<table_name>/<record_id>/hapus",
     methods=["POST"],
 )
 def table_delete(table_name, record_id):
+
     if table_name in DELETE_BLOCKED:
+
         flash(
             "Penghapusan pengguna dan pesanan dinonaktifkan "
             "melalui CRUD generik.",
@@ -751,18 +1141,27 @@ def table_delete(table_name, record_id):
 
     try:
         with db.engine.begin() as connection:
+
             result = connection.execute(
                 delete(table).where(primary_key == record_id)
             )
 
         if result.rowcount:
-            flash("Data berhasil dihapus.", "success")
+            flash(
+                "Data berhasil dihapus.",
+                "success",
+            )
         else:
-            flash("Data tidak ditemukan.", "warning")
+            flash(
+                "Data tidak ditemukan.",
+                "warning",
+            )
 
     except SQLAlchemyError:
+
         current_app.logger.exception(
-            "Gagal menghapus data dari %s.", table_name
+            "Gagal menghapus data dari %s.",
+            table_name,
         )
 
         flash(
@@ -777,3 +1176,4 @@ def table_delete(table_name, record_id):
             table_name=table_name,
         )
     )
+        

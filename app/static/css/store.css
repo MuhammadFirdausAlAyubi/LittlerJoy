@@ -1,16 +1,16 @@
 :root {
-    /* Palet warna asli LittleJoy */
-    --pink: #FFCED8;
-    --pink-light: #FFDDDD;
-    --cream: #FFF4DE;
-    --peach: #FFE8C4;
-    --white: #FFFCF8;
-    --ink: #493B3B;
-    --muted: #7F7171;
-    --border: #F0E2DA;
-    --primary: #D98C9C;
-    --primary-dark: #B96E80;
-    --primary-deep: #A25669;
+    /* Palet warna CENDEKIA Store */
+    --pink: #718775;
+    --pink-light: #E8EDE5;
+    --cream: #F7F4EC;
+    --peach: #E9DCC2;
+    --white: #F7F4EC;
+    --ink: #41464A;
+    --muted: #727879;
+    --border: #E5E1D7;
+    --primary: #718775;
+    --primary-dark: #586F5C;
+    --primary-deep: #465A4A;
 
     --font-display: "Fraunces", Georgia, serif;
     --font-body: "Nunito", "Segoe UI", Arial, sans-serif;
@@ -165,7 +165,7 @@ input {
 
 .search-form:focus-within {
     border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(255, 206, 216, .5);
+    box-shadow: 0 0 0 4px rgba(113, 135, 117, .2);
 }
 
 .search-form input {
@@ -270,19 +270,6 @@ input {
     transform: scaleX(1);
 }
 
-.nav-promo {
-    padding: 6px 18px !important;
-    border-radius: 999px;
-    background: var(--primary-dark);
-    color: #fff;
-}
-
-.nav-promo:hover {
-    background: var(--primary-deep);
-}
-
-/* ---------- TOMBOL ---------- */
-
 .btn {
     width: fit-content;
     min-height: 50px;
@@ -300,7 +287,7 @@ input {
 .btn-primary {
     background: var(--primary-dark);
     color: #fff;
-    box-shadow: 0 8px 18px rgba(185, 110, 128, .3);
+    box-shadow: 0 8px 18px rgba(88, 111, 92, .3);
 }
 
 .btn-primary:hover {
@@ -691,12 +678,13 @@ input {
 .promo-tile:hover .tile-arrow {
     transform: translateX(5px);
 }
+
 /* ---------- PRODUK ---------- */
 
 .products-section {
     padding: 28px;
     border-radius: var(--radius-lg);
-    background: #FFF8F4;
+    background: #FBF9F4;
 }
 
 .heading-side {
@@ -899,18 +887,6 @@ input {
     font-size: 46px;
 }
 
-.empty-products h3 {
-    margin: 8px 0 4px;
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: 24px;
-    font-weight: 600;
-}
-
-.empty-products p {
-    margin: 0;
-}
-
 /* ---------- PENUTUP & FOOTER ---------- */
 
 .closing {
@@ -1049,10 +1025,23 @@ input {
     }
 
     .brand-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 21px;
-    }
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: transparent;
+    border-radius: 0;
+    flex-shrink: 0;
+}
+
+.brand-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
 
     .brand-name {
         font-size: 25px;
@@ -1197,23 +1186,9 @@ input {
         grid-column: 1 / -1;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-        transition: none !important;
-    }
-}
-
 /* =========================================
-   MEGA MENU LITTLEJOY
-   Mengikuti palet warna asli LittleJoy
+   MEGA MENU CENDEKIA STORE
+   Mengikuti palet warna banner CENDEKIA
 ========================================= */
 
 .main-nav {
@@ -1509,8 +1484,8 @@ input {
     }
 }
 
-
 /* ---------- TAUTAN DETAIL PRODUK ---------- */
+
 .product-detail-link {
     display: block;
     color: inherit;
@@ -1547,8 +1522,8 @@ a.btn-add:hover {
 }
 
 /* =========================================
-   PERBAIKAN GRID DAN KARTU PRODUK LITTLEJOY
-   ========================================= */
+   PERBAIKAN GRID DAN KARTU PRODUK CENDEKIA
+========================================= */
 
 .product-grid {
     display: grid;
@@ -1699,15 +1674,15 @@ a.btn-add:hover {
 }
 
 /* =========================================
-   LITTLEJOY - KERANJANG & CHECKOUT
-   ========================================= */
+   CENDEKIA STORE - KERANJANG & CHECKOUT
+========================================= */
 
 .lj-cart-page,
 .lj-checkout-page {
     max-width: 1180px;
     width: calc(100% - 40px);
     margin: 36px auto 64px;
-    color: #4F3C3D;
+    color: #41464A;
 }
 
 .lj-cart-heading {
@@ -1715,7 +1690,7 @@ a.btn-add:hover {
 }
 
 .lj-cart-eyebrow {
-    color: #B87989;
+    color: #718775;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -1723,24 +1698,24 @@ a.btn-add:hover {
 
 .lj-cart-heading h1 {
     margin: 8px 0;
-    color: #4F3C3D;
+    color: #41464A;
     font-family: Georgia, serif;
     font-size: clamp(28px, 4vw, 40px);
 }
 
 .lj-cart-heading p {
     margin: 0;
-    color: #8A7778;
+    color: #727879;
     font-size: 14px;
 }
 
 .lj-cart-alert {
     margin-bottom: 16px;
     padding: 12px 16px;
-    border: 1px solid #F0CBD2;
+    border: 1px solid #DCE5D9;
     border-radius: 12px;
-    background: #FFF1F3;
-    color: #985D6B;
+    background: #EEF2EB;
+    color: #586F5C;
 }
 
 .lj-cart-layout {
@@ -1760,7 +1735,7 @@ a.btn-add:hover {
     grid-template-columns: 112px minmax(0, 1fr);
     gap: 16px;
     padding: 18px;
-    border: 1px solid #F1E3DF;
+    border: 1px solid #E9E5DC;
     border-radius: 18px;
     background: #FFFEFC;
     box-shadow: 0 4px 16px rgba(91, 63, 63, 0.04);
@@ -1790,7 +1765,7 @@ a.btn-add:hover {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    color: #927E7D;
+    color: #727879;
     font-size: 11px;
     text-align: center;
 }
@@ -1804,7 +1779,7 @@ a.btn-add:hover {
 }
 
 .lj-cart-category {
-    color: #9B8585;
+    color: #727879;
     font-size: 12px;
 }
 
@@ -1817,7 +1792,7 @@ a.btn-add:hover {
 
 .lj-cart-price {
     margin: 0;
-    color: #B45F76;
+    color: #586F5C;
     font-size: 15px;
     font-weight: 800;
 }
@@ -1838,26 +1813,26 @@ a.btn-add:hover {
 }
 
 .lj-quantity-form label {
-    color: #806D6D;
+    color: #727879;
     font-size: 12px;
 }
 
 .lj-quantity-form input {
     width: 60px;
     padding: 8px;
-    border: 1px solid #EBD4D7;
+    border: 1px solid #DCE5D9;
     border-radius: 9px;
     background: #FFF;
-    color: #4F3C3D;
+    color: #41464A;
 }
 
 .lj-quantity-form button,
 .lj-remove-button {
     padding: 8px 11px;
-    border: 1px solid #EBD4D7;
+    border: 1px solid #DCE5D9;
     border-radius: 9px;
-    background: #FFF2F4;
-    color: #A65E70;
+    background: #EEF2EB;
+    color: #4F6654;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -1873,23 +1848,23 @@ a.btn-add:hover {
     align-items: center;
     justify-content: space-between;
     padding-top: 12px;
-    border-top: 1px solid #F2E8E5;
+    border-top: 1px solid #E9E5DC;
     font-size: 13px;
 }
 
 .lj-cart-subtotal span {
-    color: #8A7778;
+    color: #727879;
 }
 
 .lj-cart-subtotal strong {
-    color: #A85C70;
+    color: #586F5C;
     font-size: 15px;
 }
 
 .lj-cart-summary,
 .lj-checkout-card {
     padding: 24px;
-    border: 1px solid #F1E0E0;
+    border: 1px solid #E5E1D7;
     border-radius: 18px;
     background: #FFFEFC;
     box-shadow: 0 6px 20px rgba(91, 63, 63, 0.05);
@@ -1912,31 +1887,31 @@ a.btn-add:hover {
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 15px;
-    color: #806D6D;
+    color: #727879;
     font-size: 13px;
 }
 
 .lj-summary-line strong,
 .lj-checkout-total strong {
-    color: #4F3C3D;
+    color: #41464A;
 }
 
 .lj-summary-total,
 .lj-checkout-total {
     padding-top: 16px;
-    border-top: 1px solid #F0E2DF;
+    border-top: 1px solid #E5E1D7;
     font-size: 15px;
 }
 
 .lj-summary-total strong,
 .lj-checkout-total strong {
-    color: #B45F76;
+    color: #586F5C;
     font-size: 18px;
 }
 
 .lj-cart-note {
     margin: 12px 0 18px;
-    color: #9A8787;
+    color: #727879;
     font-size: 12px;
     line-height: 1.6;
 }
@@ -1961,22 +1936,22 @@ a.btn-add:hover {
 
 .lj-checkout-link,
 .lj-cart-empty a {
-    border: 1px solid #B87989;
-    background: #B87989;
+    border: 1px solid #718775;
+    background: #718775;
     color: #FFF;
 }
 
 .lj-checkout-link:hover,
 .lj-cart-empty a:hover {
-    background: #9F626D;
+    background: #4F6654;
     color: #FFF;
 }
 
 .lj-continue-link {
     margin-top: 9px;
-    border: 1px solid #F0C8D0;
-    background: #FFF0F2;
-    color: #A65E70;
+    border: 1px solid #DCE5D9;
+    background: #EEF2EB;
+    color: #4F6654;
 }
 
 .lj-clear-cart {
@@ -1985,7 +1960,7 @@ a.btn-add:hover {
     padding: 7px;
     border: 0;
     background: transparent;
-    color: #9A777C;
+    color: #68766B;
     font-size: 12px;
     cursor: pointer;
 }
@@ -1994,7 +1969,7 @@ a.btn-add:hover {
     max-width: 460px;
     margin: 50px auto;
     padding: 36px 24px;
-    border: 1px solid #F1E0E0;
+    border: 1px solid #E5E1D7;
     border-radius: 22px;
     background: #FFFEFC;
     text-align: center;
@@ -2007,8 +1982,8 @@ a.btn-add:hover {
     height: 76px;
     margin: 0 auto 18px;
     border-radius: 50%;
-    background: #FFE5EA;
-    color: #B87989;
+    background: #E8EDE5;
+    color: #718775;
     font-size: 30px;
 }
 
@@ -2019,7 +1994,7 @@ a.btn-add:hover {
 
 .lj-cart-empty p {
     margin: 0 0 22px;
-    color: #8A7778;
+    color: #727879;
     font-size: 14px;
 }
 
@@ -2034,7 +2009,7 @@ a.btn-add:hover {
     align-items: center;
     gap: 12px;
     padding: 14px 0;
-    border-bottom: 1px solid #F2E8E5;
+    border-bottom: 1px solid #E9E5DC;
 }
 
 .lj-checkout-image {
@@ -2045,7 +2020,7 @@ a.btn-add:hover {
     background: #FFF3DE;
     display: grid;
     place-items: center;
-    color: #927E7D;
+    color: #727879;
 }
 
 .lj-checkout-product {
@@ -2060,12 +2035,12 @@ a.btn-add:hover {
 }
 
 .lj-checkout-product span {
-    color: #8A7778;
+    color: #727879;
 }
 
 .lj-checkout-item > strong {
     font-size: 13px;
-    color: #A85C70;
+    color: #586F5C;
 }
 
 .lj-checkout-total {
@@ -2077,10 +2052,10 @@ a.btn-add:hover {
     gap: 10px;
     margin: 18px 0;
     padding: 14px;
-    border: 1px solid #F0D9B7;
+    border: 1px solid #E9DCC2;
     border-radius: 12px;
-    background: #FFF8EA;
-    color: #886C48;
+    background: #FBF9F4;
+    color: #9A7B45;
 }
 
 .lj-checkout-notice i {
@@ -2154,4 +2129,62 @@ a.btn-add:hover {
     .lj-checkout-item > strong {
         grid-column: 2;
     }
+}
+/* Menghilangkan background logo lama */
+.brand-icon {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    overflow: hidden;
+    width: 60px;
+    height: 60px;
+}
+
+/* Menghilangkan elemen dekorasi logo lama */
+.brand-icon::before,
+.brand-icon::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* Logo UCA */
+.brand-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+/* LOGO UCA FOOTER */
+.footer-brand-icon {
+    width: 75px !important;
+    height: 75px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: transparent !important;
+    padding: 0 !important;
+    margin-bottom: 15px;
+}
+
+.footer-brand-icon img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 75px !important;
+    max-height: 75px !important;
+    object-fit: contain;
+    display: block;
+}
+
+/* Jika gambar UCA langsung berada di footer-brand */
+.footer-brand > img {
+    width: 75px !important;
+    height: 75px !important;
+    max-width: 75px !important;
+    max-height: 75px !important;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 15px;
 }

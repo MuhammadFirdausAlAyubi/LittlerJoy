@@ -1,108 +1,340 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Pelanggan | LittleJoy</title>
+
+    <title>Daftar | CENDEKIA Store</title>
+
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --sage: #748B7A;
+            --sage-dark: #536B5B;
+            --cream: #F7F3E9;
+            --soft-sage: #E7EEE7;
+            --white: #FCFAF5;
+            --ink: #3E4A42;
+            --muted: #7C817A;
+            --border: #E5E0D4;
+        }
+
         body {
             margin: 0;
             min-height: 100vh;
             display: grid;
             place-items: center;
             padding: 24px;
-            background: #fff8f5;
-            color: #59453f;
-            font-family: "Nunito", Arial, sans-serif;
+            background: var(--cream);
+            color: var(--ink);
+            font-family: "Nunito", "Segoe UI", Arial, sans-serif;
         }
+
         .auth-card {
             width: 100%;
             max-width: 460px;
-            padding: 34px;
-            background: white;
-            border: 1px solid #f1dfd7;
+            padding: 38px 42px;
+            background: var(--white);
+            border: 1px solid var(--border);
             border-radius: 24px;
-            box-shadow: 0 12px 35px #8b625010;
+            box-shadow: 0 12px 35px rgba(62, 74, 66, 0.08);
         }
+
+        /* BRANDING: logo di tengah, nama toko di bawahnya */
         .brand {
-            color: #a86e62;
-            font-size: 30px;
-            font-weight: 800;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 28px;
             text-align: center;
         }
-        h1 { text-align: center; font-size: 25px; margin-bottom: 8px; }
-        .subtitle { text-align: center; color: #917f78; margin-bottom: 24px; }
-        label { display: block; margin: 14px 0 7px; font-weight: 700; }
+
+        .brand-icon {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            display: block;
+        }
+
+        .brand-text strong {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--ink);
+            white-space: nowrap;
+            letter-spacing: -1px;
+        }
+
+        /* JUDUL */
+        h1 {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0 0 9px;
+            color: var(--ink);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin: 0 0 25px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* FORM */
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--ink);
+        }
+
         input {
             width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #e8d8d0;
+            padding: 13px 15px;
+            border: 1px solid var(--border);
             border-radius: 12px;
+            background: #FFFFFF;
+            color: var(--ink);
             font: inherit;
+            font-size: 14px;
+            transition: 0.2s ease;
         }
-        input:focus { outline: 2px solid #d9aaa0; }
+
+        input:focus {
+            outline: none;
+            border-color: #91A596;
+            box-shadow: 0 0 0 3px rgba(116, 139, 122, 0.16);
+        }
+
+        /* AUTOFILL CHROME */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--ink);
+            box-shadow: 0 0 0 1000px #F7F8F2 inset;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        /* TOMBOL */
         button {
             width: 100%;
-            margin-top: 23px;
-            padding: 14px;
-            border: 0;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
             border-radius: 12px;
-            background: #b77c70;
+            background: var(--sage);
             color: white;
             font: inherit;
+            font-size: 15px;
             font-weight: 800;
             cursor: pointer;
+            transition: 0.2s ease;
         }
-        .switch { text-align: center; margin-top: 22px; }
-        a { color: #a86e62; font-weight: 700; }
-        .message { padding: 11px; margin-bottom: 10px; border-radius: 10px; background: #fff0eb; }
+
+        button:hover {
+            background: var(--sage-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(83, 107, 91, 0.18);
+        }
+
+        /* LINK */
+        .switch {
+            text-align: center;
+            margin: 21px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        a {
+            color: var(--sage-dark);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--sage);
+            text-decoration: underline;
+        }
+
+        /* NOTIFIKASI */
+        .message {
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background: var(--soft-sage);
+            color: var(--sage-dark);
+            font-size: 14px;
+            border: 1px solid #DCE5DC;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #FCEDEA;
+            color: #A34F43;
+            border-color: #F1D7D1;
+        }
+
+        .message.warning {
+            background: #F8F0DF;
+            color: #8A6442;
+            border-color: #E8DCC0;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+
+            .auth-card {
+                padding: 30px 22px;
+                border-radius: 20px;
+            }
+
+            .brand-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+            .brand-text strong {
+                font-size: 27px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
     </style>
 </head>
-<body>
-    <main class="auth-card">
-        <div class="brand">♡ LittleJoy</div>
-        <h1>Buat akun baru</h1>
-        <p class="subtitle">Mulai pengalaman belanja bersama LittleJoy.</p>
 
+<body>
+
+    <main class="auth-card">
+
+        <!-- BRANDING CENDEKIA STORE -->
+        <div class="brand">
+
+            <div class="brand-icon">
+                <img src="{{ url_for('static', filename='images/logo-uca.png') }}"
+                     alt="Logo UCA">
+            </div>
+
+            <div class="brand-text">
+                <strong>CENDEKIA Store</strong>
+            </div>
+
+        </div>
+
+
+        <!-- JUDUL -->
+        <h1>Buat Akun Baru</h1>
+
+        <p class="subtitle">
+            Mulai pengalaman belanja kebutuhan sekolah
+            dan kuliah bersama CENDEKIA Store.
+        </p>
+
+
+        <!-- NOTIFIKASI -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="message" role="alert">{{ message }}</div>
+                <div class="message {{ category }}" role="alert">
+                    {{ message }}
+                </div>
             {% endfor %}
         {% endwith %}
 
+
+        <!-- FORM REGISTRASI -->
         <form method="POST" action="{{ url_for('auth.register') }}">
-            <label for="nama_user">Nama lengkap</label>
-            <input id="nama_user" name="nama_user"
-                   type="text" maxlength="255"
-                   autocomplete="name" required>
+
+            <label for="nama_user">Nama Lengkap</label>
+            <input
+                id="nama_user"
+                name="nama_user"
+                type="text"
+                maxlength="255"
+                placeholder="Masukkan nama lengkap"
+                autocomplete="name"
+                required
+            >
 
             <label for="email_user">Email</label>
-            <input id="email_user" name="email_user"
-                   type="email" maxlength="255"
-                   autocomplete="email" required>
+            <input
+                id="email_user"
+                name="email_user"
+                type="email"
+                maxlength="255"
+                placeholder="Masukkan alamat email"
+                autocomplete="email"
+                required
+            >
 
             <label for="password_user">Password</label>
-            <input id="password_user" name="password_user"
-                   type="password" minlength="8"
-                   autocomplete="new-password" required>
+            <input
+                id="password_user"
+                name="password_user"
+                type="password"
+                minlength="8"
+                placeholder="Minimal 8 karakter"
+                autocomplete="new-password"
+                required
+            >
 
-            <label for="konfirmasi_password">Konfirmasi password</label>
-            <input id="konfirmasi_password" name="konfirmasi_password"
-                   type="password" minlength="8"
-                   autocomplete="new-password" required>
+            <label for="konfirmasi_password">Konfirmasi Password</label>
+            <input
+                id="konfirmasi_password"
+                name="konfirmasi_password"
+                type="password"
+                minlength="8"
+                placeholder="Masukkan ulang password"
+                autocomplete="new-password"
+                required
+            >
 
-            <button type="submit">Daftar sebagai pelanggan</button>
+            <button type="submit">
+                Daftar sebagai Pelanggan
+            </button>
+
         </form>
 
+
+        <!-- LOGIN -->
         <p class="switch">
             Sudah punya akun?
             <a href="{{ url_for('auth.login') }}">Login</a>
         </p>
+
+
+        <!-- KEMBALI KE TOKO -->
         <p class="switch">
-            <a href="{{ url_for('store.home') }}">Kembali ke toko</a>
+            <a href="{{ url_for('store.home') }}">← Kembali ke toko</a>
         </p>
+
     </main>
+
 </body>
 </html>

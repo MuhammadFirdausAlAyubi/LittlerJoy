@@ -1,21 +1,14 @@
-<header class="site-header" id="site-header">
+
+<header class="site-header">
 
     <div class="topbar">
         <div class="container topbar-inner">
+
             <span>
-                <i class="bi bi-balloon-heart"></i>
-                Little things, big happiness
+                <i class="bi bi-mortarboard"></i>
+                Solusi belanja kebutuhan sekolah dan kuliah.
             </span>
 
-            <div class="topbar-links">
-                <a href="#">
-                    <i class="bi bi-geo-alt"></i> Toko kami
-                </a>
-
-                <a href="#">
-                    <i class="bi bi-chat-heart"></i> Bantuan
-                </a>
-            </div>
         </div>
     </div>
 
@@ -23,13 +16,14 @@
 
         <a href="{{ url_for('store.home') }}"
            class="brand"
-           aria-label="LittleJoy, ke beranda">
+           aria-label="CENDEKIA Store, ke beranda">
 
             <span class="brand-icon">
-                <i class="bi bi-balloon-heart-fill"></i>
+                <img src="{{ url_for('static', filename='images/logo-uca.png') }}"
+                    alt="Logo UCA">
             </span>
 
-            <span class="brand-name">LittleJoy</span>
+            <span class="brand-name">CENDEKIA Store</span>
         </a>
 
         <form class="search-form"
@@ -40,16 +34,16 @@
             <input type="search"
                    name="q"
                    value="{{ search_query }}"
-                   placeholder="Cari baju bayi, mainan, perlengkapan..."
+                   placeholder="Cari alat tulis, buku, tas, perlengkapan kuliah..."
                    aria-label="Cari produk">
 
             <button type="submit" aria-label="Cari">
                 <i class="bi bi-search"></i>
             </button>
+
         </form>
 
         <div class="header-actions">
-
 
             <!-- PROFIL PELANGGAN / DASHBOARD ADMIN -->
             <a
@@ -71,6 +65,7 @@
             <!-- WISHLIST -->
             <a href="{{ url_for('store.wishlist') }}"
                aria-label="Wishlist"
+               title="Wishlist"
                class="wishlist-header-link">
                 <i class="bi bi-heart"></i>
             </a>
@@ -78,22 +73,31 @@
             <!-- KERANJANG -->
             <a href="{{ url_for('store.cart') }}"
                aria-label="Keranjang"
+               title="Keranjang"
                class="cart-link">
+
                 <i class="bi bi-bag"></i>
+
                 <span class="cart-badge">
                     {{ cart_count|default(0) }}
                 </span>
+
             </a>
 
         </div>
 
     </div>
 
+    <!-- NAVIGASI UTAMA -->
     <nav class="main-nav" aria-label="Menu utama">
+
         <div class="container main-nav-inner">
 
-            <a href="{{ url_for('store.home') }}">Beranda</a>
+            <a href="{{ url_for('store.home') }}">
+                Beranda
+            </a>
 
+            <!-- MENU KATEGORI -->
             <div class="nav-category-wrapper">
 
                 <a href="#kategori" class="nav-category-link">
@@ -102,47 +106,62 @@
                 </a>
 
                 <div class="mega-menu">
+
                     <div class="mega-menu-inner">
 
                         <div class="mega-menu-heading">
+
                             <span class="mega-menu-eyebrow">
-                                JELAJAHI LITTLEJOY
+                                JELAJAHI CENDEKIA STORE
                             </span>
 
-                            <h2>Temukan kebutuhan si kecil</h2>
+                            <h2>Temukan kebutuhan kuliahmu</h2>
 
                             <p>
-                                Pilihan penuh cinta untuk setiap tahap
-                                tumbuh kembang.
+                                Berbagai perlengkapan akademik untuk
+                                mendukung kegiatan belajar dan perkuliahan.
                             </p>
 
                             <a href="#kategori" class="mega-menu-all">
                                 Lihat semua kategori
                                 <i class="bi bi-arrow-right"></i>
                             </a>
+
                         </div>
 
+                        <!-- DAFTAR KATEGORI -->
                         <div class="mega-menu-categories">
 
                             {% for category in categories %}
+
                                 {% set cat_id = category.get('id_kategori') %}
                                 {% set cat_name = category.get('nama_kategori', 'Kategori') %}
                                 {% set cat_key = cat_name|lower %}
 
-                                {% if 'pakaian' in cat_key or 'baju' in cat_key %}
-                                    {% set cat_icon = 'bi-handbag' %}
-                                {% elif 'makan' in cat_key or 'minum' in cat_key %}
-                                    {% set cat_icon = 'bi-cup-straw' %}
-                                {% elif 'perawatan' in cat_key or 'mandi' in cat_key %}
-                                    {% set cat_icon = 'bi-droplet-half' %}
-                                {% elif 'stroller' in cat_key or 'bepergian' in cat_key %}
-                                    {% set cat_icon = 'bi-truck' %}
-                                {% elif 'tidur' in cat_key or 'kamar' in cat_key %}
-                                    {% set cat_icon = 'bi-moon-stars' %}
-                                {% elif 'mainan' in cat_key or 'edukasi' in cat_key %}
-                                    {% set cat_icon = 'bi-puzzle' %}
+                                {% if 'alat tulis' in cat_key or 'tulis' in cat_key %}
+                                    {% set cat_icon = 'bi-pencil-square' %}
+
+                                {% elif 'buku' in cat_key or 'catatan' in cat_key %}
+                                    {% set cat_icon = 'bi-journal-bookmark' %}
+
+                                {% elif 'teknologi' in cat_key %}
+                                    {% set cat_icon = 'bi-headphones' %}
+
+                                {% elif 'tas' in cat_key or 'aksesori' in cat_key or 'aksesoris' in cat_key %}
+                                    {% set cat_icon = 'bi-backpack' %}
+
+                                {% elif 'akademik' in cat_key or 'peralatan' in cat_key %}
+                                    {% set cat_icon = 'bi-calculator' %}
+
+                                {% elif 'presentasi' in cat_key %}
+                                    {% set cat_icon = 'bi-easel2' %}
+
+                                {% elif 'laptop' in cat_key or 'komputer' in cat_key or 'elektronik' in cat_key %}
+                                    {% set cat_icon = 'bi-laptop' %}
+
                                 {% else %}
-                                    {% set cat_icon = 'bi-balloon-heart' %}
+                                    {% set cat_icon = 'bi-grid' %}
+
                                 {% endif %}
 
                                 <a class="mega-menu-item"
@@ -158,45 +177,36 @@
                                     </span>
 
                                     <i class="bi bi-chevron-right mega-menu-arrow"></i>
+
                                 </a>
 
                             {% else %}
+
                                 <p class="mega-menu-empty">
                                     Kategori belum tersedia.
                                 </p>
+
                             {% endfor %}
 
                         </div>
 
-                        <div class="mega-menu-promo">
-
-                            <span class="mega-menu-promo-icon">
-                                <i class="bi bi-balloon-heart-fill"></i>
-                            </span>
-
-                            <h3>Hal kecil, kebahagiaan besar.</h3>
-
-                            <p>
-                                Temukan pilihan istimewa untuk keluarga.
-                            </p>
-
-                            <a href="#produk">
-                                Temukan favoritmu
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-
-                        </div>
-
                     </div>
+
                 </div>
 
             </div>
 
-            <a href="#produk">Semua produk</a>
-            <a href="#produk">Produk terbaru</a>
-            <a href="#promo" class="nav-promo">Promo</a>
+            <!-- MENU PRODUK -->
+            <a href="#produk">
+                Semua produk
+            </a>
+
+            <a href="#produk">
+                Produk terbaru
+            </a>
 
         </div>
+
     </nav>
 
 </header>

@@ -1,18 +1,25 @@
-
 {% extends "admin/base.html" %}
 
-{% block title %}Dashboard | LittleJoy{% endblock %}
+{% block title %}Dashboard | CENDEKIA Store{% endblock %}
 
 {% block content %}
 
+<!-- PAGE HEADING -->
 <div class="page-heading">
     <div>
         <span class="eyebrow">RINGKASAN TOKO</span>
-        <h1>Selamat datang di LittleJoy</h1>
-        <p>Kelola data toko dan perlengkapan bayi dalam satu tempat.</p>
+
+        <h1>Selamat Datang di CENDEKIA Store</h1>
+
+        <p>
+            Kelola produk, perlengkapan sekolah, dan kebutuhan kuliah
+            dalam satu tempat.
+        </p>
     </div>
 </div>
 
+
+<!-- STATISTIC CARDS -->
 {% set cards = [
     ('tb_produk', 'Total Produk', 'bi-box-seam', 'peach'),
     ('tb_kategori', 'Total Kategori', 'bi-tags', 'pink'),
@@ -20,93 +27,165 @@
     ('tb_user', 'Total Pengguna', 'bi-people', 'blush')
 ] %}
 
+
 <div class="row g-3 mb-4">
+
     {% for key, label, symbol, color in cards %}
+
     <div class="col-12 col-sm-6 col-xl-3">
+
         <a
             class="stat-card stat-{{ color }}"
             href="{{ url_for('admin.table_list', table_name=key) }}"
         >
+
             <div class="stat-icon">
                 <i class="bi {{ symbol }}"></i>
             </div>
 
             <div class="stat-info">
+
                 <span>{{ label }}</span>
+
                 <strong>{{ counts[key].count }}</strong>
+
                 <small>
                     Lihat data
                     <i class="bi bi-arrow-up-right"></i>
                 </small>
+
             </div>
+
         </a>
+
     </div>
+
     {% endfor %}
+
 </div>
 
+
+<!-- DATABASE SUMMARY -->
 <section class="content-card">
 
     <div class="content-card-header">
+
         <div>
+
             <span class="eyebrow">DATABASE</span>
+
             <h2>Ringkasan Data</h2>
-            <p>Jumlah data pada setiap tabel LittleJoy.</p>
+
+            <p>
+                Informasi jumlah data yang tersimpan dalam database
+                CENDEKIA Store.
+            </p>
+
         </div>
+
     </div>
 
+
+    <!-- TABLE -->
     <div class="table-responsive">
+
         <table class="table admin-table align-middle mb-0">
+
             <colgroup>
                 <col style="width: 45%">
                 <col style="width: 30%">
                 <col style="width: 25%">
             </colgroup>
 
+
             <thead>
+
                 <tr>
-                    <th scope="col">Tabel</th>
-                    <th scope="col" class="text-center">Jumlah Data</th>
-                    <th scope="col" class="text-end">Aksi</th>
+
+                    <th scope="col">
+                        Tabel
+                    </th>
+
+                    <th scope="col" class="text-center">
+                        Jumlah Data
+                    </th>
+
+                    <th scope="col" class="text-end">
+                        Aksi
+                    </th>
+
                 </tr>
+
             </thead>
 
+
             <tbody>
+
                 {% for key, item in counts.items() %}
+
                 <tr>
+
                     <td>
+
                         <div class="table-name">
+
                             <span class="table-name-icon">
                                 <i class="bi bi-database"></i>
                             </span>
-                            <span>{{ item.label }}</span>
+
+                            <span>
+                                {{ item.label }}
+                            </span>
+
                         </div>
+
                     </td>
 
+
                     <td class="text-center">
+
                         <span class="count-pill">
                             {{ item.count }}
                         </span>
+
                     </td>
 
+
                     <td class="text-end">
+
                         <a
                             class="btn btn-soft"
                             href="{{ url_for('admin.table_list', table_name=key) }}"
                         >
+
                             <i class="bi bi-eye"></i>
+
                             <span>Lihat</span>
+
                         </a>
+
                     </td>
+
                 </tr>
+
                 {% else %}
+
                 <tr>
+
                     <td colspan="3" class="text-center py-4">
+
                         Belum ada tabel untuk ditampilkan.
+
                     </td>
+
                 </tr>
+
                 {% endfor %}
+
             </tbody>
+
         </table>
+
     </div>
 
 </section>

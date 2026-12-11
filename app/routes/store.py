@@ -20,7 +20,6 @@ from sqlalchemy import (
     asc,
     desc,
     func,
-
 )
 
 from app.extensions import db
@@ -43,36 +42,62 @@ def get_store_table(table_name):
 
 
 def normalize_image_url(url):
-    """Ubah URL Google Drive menjadi URL gambar langsung."""
+    """Normalisasi URL gambar produk dari database."""
     if not url:
         return None
 
-    url = url.strip()
+    url = str(url).strip().replace("\\", "/")
 
-    if not url.startswith(("http://", "https://")):
+    if not url:
+        return None
+
+    # URL gambar eksternal.
+    if url.startswith(("http://", "https://")):
+        if "drive.google.com" not in url:
+            return url
+
+        parsed = urlparse(url)
+        file_id = None
+        parts = parsed.path.split("/")
+
+        if "d" in parts:
+            index = parts.index("d")
+            if index + 1 < len(parts):
+                file_id = parts[index + 1]
+
+        if not file_id:
+            file_id = parse_qs(parsed.query).get("id", [None])[0]
+
+        if file_id:
+            return f"https://drive.google.com/uc?export=view&id={file_id}"
+
         return url
 
-    if "drive.google.com" not in url:
-        return url
+    # Path gambar lokal.
+    url = url.lstrip("/")
 
-    parsed = urlparse(url)
-    file_id = None
+    for prefix in ("app/static/", "static/"):
+        if url.startswith(prefix):
+            url = url[len(prefix):]
+            break
 
-    parts = parsed.path.split("/")
+    return url
 
-    if "d" in parts:
-        index = parts.index("d")
-        if index + 1 < len(parts):
-            file_id = parts[index + 1]
 
-    if not file_id:
-        query_params = parse_qs(parsed.query)
-        file_id = query_params.get("id", [None])[0]
+def get_store_image_url(url):
+    """Bentuk URL gambar yang benar untuk ditampilkan di toko."""
+    image_path = normalize_image_url(url)
 
-    if not file_id:
-        return url
+    if not image_path:
+        return None
 
-    return f"https://drive.google.com/uc?export=view&id={file_id}"
+    if image_path.startswith(("http://", "https://")):
+        return image_path
+
+    if image_path.startswith("/static/"):
+        return image_path
+
+    return url_for("static", filename=image_path)
 
 
 def get_product_images(connection, gambar_table, product_id):
@@ -99,13 +124,12 @@ def get_product_images(connection, gambar_table, product_id):
     product_images = []
 
     for image in image_rows:
-        image_url = normalize_image_url(image.get("url_gambar"))
+        image_url = get_store_image_url(
+            image.get("url_gambar")
+        )
 
         if not image_url:
             continue
-
-        if not image_url.startswith(("http://", "https://")):
-            image_url = url_for("static", filename=image_url)
 
         if image_url not in product_images:
             product_images.append(image_url)
@@ -138,7 +162,6 @@ def get_product_by_slug(connection, produk_table, slug):
     return product_row
 
 
-
 def get_cart_data():
     """Ambil isi keranjang pelanggan langsung dari database."""
     cart_items = []
@@ -153,7 +176,7 @@ def get_cart_data():
     produk_table = get_store_table("tb_produk")
     varian_table = get_store_table("tb_varian_produk")
     gambar_table = get_store_table("tb_gambar_produk")
-    is_in_wishlist = False
+
     with db.engine.connect() as connection:
         query = (
             select(
@@ -217,7 +240,6 @@ def get_cart_data():
                 item.get("stok_produk") or 0
             )
 
-            # Pertahankan gambar utama produk.
             item["gambar_toko"] = (
                 images[0] if images else None
             )
@@ -259,7 +281,7 @@ def inject_cart_count():
 
 @store_bp.route("/")
 def home():
-    """Halaman utama toko LittleJoy."""
+    """Halaman utama toko."""
     produk_table = get_store_table("tb_produk")
     kategori_table = get_store_table("tb_kategori")
     gambar_table = get_store_table("tb_gambar_produk")
@@ -337,7 +359,9 @@ def home():
 
     for image in images:
         product_id = image.get("id_produk")
-        image_url = normalize_image_url(image.get("url_gambar"))
+        image_url = get_store_image_url(
+            image.get("url_gambar")
+        )
 
         if product_id is not None and image_url:
             image_by_product.setdefault(product_id, image_url)
@@ -348,18 +372,7 @@ def home():
         item = dict(product)
         image_path = image_by_product.get(item.get("id_produk"))
 
-        if image_path and image_path.startswith(
-            ("http://", "https://")
-        ):
-            item["gambar_toko"] = image_path
-        elif image_path:
-            item["gambar_toko"] = url_for(
-                "static",
-                filename=image_path,
-            )
-        else:
-            item["gambar_toko"] = None
-
+        item["gambar_toko"] = image_path
         item["nama_kategori"] = category_names.get(
             item.get("id_kategori")
         )
@@ -389,7 +402,6 @@ def product_detail(slug):
     gambar_table = get_store_table("tb_gambar_produk")
     varian_table = get_store_table("tb_varian_produk")
 
-    # Default agar variabel selalu tersedia.
     reviews = []
     review_count = 0
     average_rating = 0.0
@@ -443,7 +455,6 @@ def product_detail(slug):
         pesanan_table = get_store_table("tb_pesanan")
         detail_table = get_store_table("tb_detail_pesanan")
 
-        # Ambil ulasan dan nama pelanggan.
         reviews = connection.execute(
             select(
                 ulasan_table,
@@ -465,7 +476,6 @@ def product_detail(slug):
             )
         ).mappings().all()
 
-        # Hitung jumlah dan rata-rata rating.
         review_summary = connection.execute(
             select(
                 func.count(ulasan_table.c.id_ulasan),
@@ -491,8 +501,6 @@ def product_detail(slug):
             user_id
             and session.get("user_role") == "pelanggan"
         ):
-            # Harus memiliki pesanan yang sudah selesai
-            # dan pembayarannya berhasil.
             eligible_purchase = connection.execute(
                 select(
                     detail_table.c.id_detail_pesanan
@@ -524,7 +532,6 @@ def product_detail(slug):
                 .limit(1)
             ).first()
 
-            # Periksa apakah pelanggan sudah pernah mengulas.
             already_reviewed = connection.execute(
                 select(
                     ulasan_table.c.id_ulasan
@@ -555,7 +562,7 @@ def product_detail(slug):
     product["nama_kategori"] = (
         category_row.get("nama_kategori")
         if category_row
-        else "Koleksi LittleJoy"
+        else "Koleksi Produk"
     )
 
     return render_template(
@@ -570,9 +577,7 @@ def product_detail(slug):
         can_review=can_review,
         already_reviewed=already_reviewed,
         is_in_wishlist=is_in_wishlist,
-
     )
-
 
 # =========================================
 # TAMBAH ULASAN PRODUK
@@ -583,7 +588,10 @@ def add_product_review(slug):
     """Menyimpan ulasan pelanggan yang memenuhi syarat."""
 
     if not session.get("user_id"):
-        flash("Silakan login terlebih dahulu untuk memberi ulasan.", "info")
+        flash(
+            "Silakan login terlebih dahulu untuk memberi ulasan.",
+            "info",
+        )
         return redirect(url_for("auth.login"))
 
     if session.get("user_role") != "pelanggan":
@@ -670,7 +678,10 @@ def add_product_review(slug):
             ).first()
 
             if existing_review:
-                flash("Kamu sudah pernah mengulas produk ini.", "info")
+                flash(
+                    "Kamu sudah pernah mengulas produk ini.",
+                    "info",
+                )
                 return redirect(
                     url_for("store.product_detail", slug=slug)
                 )
@@ -682,7 +693,6 @@ def add_product_review(slug):
                 "komentar": komentar or None,
             }
 
-            # Isi waktu jika kolom tersedia.
             if "created_at" in ulasan_table.c:
                 from datetime import datetime
                 review_values["created_at"] = datetime.now()
@@ -696,20 +706,22 @@ def add_product_review(slug):
     except Exception:
         import traceback
         traceback.print_exc()
-        flash("Ulasan gagal disimpan. Periksa terminal Flask.", "error")
+        flash(
+            "Ulasan gagal disimpan. Periksa terminal Flask.",
+            "error",
+        )
 
     return redirect(url_for("store.product_detail", slug=slug))
+
 
 # =========================================
 # TAMBAH KE KERANJANG BERDASARKAN VARIAN
 # =========================================
 
-
 @store_bp.route("/keranjang/tambah/<slug>", methods=["POST"])
 def add_to_cart(slug):
     """Simpan produk ke tabel tb_keranjang_belanja."""
 
-    # Pastikan pelanggan sudah login.
     if not session.get("user_id"):
         flash(
             "Silakan login terlebih dahulu agar keranjang tersimpan.",
@@ -729,7 +741,6 @@ def add_to_cart(slug):
         )
         return redirect(url_for("store.home"))
 
-    # Validasi input form.
     try:
         variant_id = int(request.form.get("id_varian", 0))
         quantity = int(request.form.get("jumlah", 1))
@@ -802,7 +813,7 @@ def add_to_cart(slug):
                     "Stok varian produk sedang habis."
                 )
 
-            # Cari apakah varian sudah ada di keranjang pelanggan.
+            # Cari varian yang sudah ada di keranjang pelanggan.
             existing_item = connection.execute(
                 select(keranjang_table)
                 .where(
@@ -813,7 +824,6 @@ def add_to_cart(slug):
             ).mappings().first()
 
             if existing_item:
-                # Tambahkan jumlah jika produk sudah ada.
                 new_quantity = (
                     int(existing_item["jumlah_keranjang_belanja"])
                     + quantity
@@ -836,7 +846,6 @@ def add_to_cart(slug):
                 )
 
             else:
-                # Simpan langsung jika produk belum ada.
                 if quantity > available_stock:
                     raise ValueError(
                         f"Stok tersedia hanya {available_stock} unit."
@@ -861,10 +870,10 @@ def add_to_cart(slug):
     except Exception as error:
         import traceback
 
-        print("\n========== ERROR ADD TO CART LITTLEJOY ==========")
+        print("\n========== ERROR ADD TO CART ==========")
         traceback.print_exc()
         print("Detail error:", repr(error))
-        print("=================================================\n")
+        print("=======================================\n")
 
         flash(
             "Produk gagal disimpan. Periksa terminal Flask.",
@@ -872,14 +881,15 @@ def add_to_cart(slug):
         )
 
     return redirect(url_for("store.cart"))
-    
+
+
 # =========================================
 # HALAMAN KERANJANG
 # =========================================
 
 @store_bp.route("/keranjang")
 def cart():
-    """Tampilkan keranjang sementara."""
+    """Tampilkan keranjang pelanggan."""
     cart_items, total = get_cart_data()
 
     return render_template(
@@ -921,7 +931,10 @@ def update_cart(product_id):
             ).mappings().first()
 
             if not cart_item:
-                flash("Barang tidak ditemukan di keranjang.", "error")
+                flash(
+                    "Barang tidak ditemukan di keranjang.",
+                    "error",
+                )
                 return redirect(url_for("store.cart"))
 
             if quantity <= 0:
@@ -932,7 +945,10 @@ def update_cart(product_id):
                         keranjang_table.c.id_user == user_id,
                     )
                 )
-                flash("Barang dihapus dari keranjang.", "success")
+                flash(
+                    "Barang dihapus dari keranjang.",
+                    "success",
+                )
 
             else:
                 variant = connection.execute(
@@ -945,7 +961,9 @@ def update_cart(product_id):
                 ).mappings().first()
 
                 if not variant:
-                    raise ValueError("Varian produk tidak ditemukan.")
+                    raise ValueError(
+                        "Varian produk tidak ditemukan."
+                    )
 
                 stock = int(variant["stok_produk"] or 0)
 
@@ -966,7 +984,10 @@ def update_cart(product_id):
                     )
                 )
 
-                flash("Jumlah barang berhasil diperbarui.", "success")
+                flash(
+                    "Jumlah barang berhasil diperbarui.",
+                    "success",
+                )
 
     except ValueError as error:
         flash(str(error), "error")
@@ -975,9 +996,13 @@ def update_cart(product_id):
         import traceback
         traceback.print_exc()
         print("Error update keranjang:", repr(error))
-        flash("Gagal memperbarui keranjang.", "error")
+        flash(
+            "Gagal memperbarui keranjang.",
+            "error",
+        )
 
     return redirect(url_for("store.cart"))
+
 
 @store_bp.route(
     "/keranjang/hapus/<int:product_id>",
@@ -1004,18 +1029,28 @@ def remove_from_cart(product_id):
             )
 
             if result.rowcount:
-                flash("Barang berhasil dihapus dari keranjang.", "success")
+                flash(
+                    "Barang berhasil dihapus dari keranjang.",
+                    "success",
+                )
             else:
-                flash("Barang tidak ditemukan di keranjang.", "info")
+                flash(
+                    "Barang tidak ditemukan di keranjang.",
+                    "info",
+                )
 
     except Exception as error:
         import traceback
         traceback.print_exc()
         print("Error hapus keranjang:", repr(error))
-        flash("Gagal menghapus barang dari keranjang.", "error")
+        flash(
+            "Gagal menghapus barang dari keranjang.",
+            "error",
+        )
 
     return redirect(url_for("store.cart"))
-    
+
+
 @store_bp.route("/keranjang/kosongkan", methods=["POST"])
 def clear_cart():
     """Kosongkan keranjang session."""
@@ -1030,9 +1065,11 @@ def clear_cart():
 # =========================================
 # CHECKOUT
 # =========================================
+
 @store_bp.route("/checkout", methods=["GET", "POST"])
 def checkout():
     """Validasi checkout dan simpan pesanan beserta detailnya."""
+
     if not session.get("user_id"):
         flash(
             "Silakan login terlebih dahulu untuk melanjutkan checkout.",
@@ -1043,7 +1080,10 @@ def checkout():
         )
 
     if session.get("user_role") != "pelanggan":
-        flash("Checkout hanya tersedia untuk akun pelanggan.", "error")
+        flash(
+            "Checkout hanya tersedia untuk akun pelanggan.",
+            "error",
+        )
         return redirect(url_for("store.home"))
 
     # Setelah pesanan tersimpan, tampilkan konfirmasi lewat pola
@@ -1057,7 +1097,7 @@ def checkout():
             order = connection.execute(
                 select(pesanan_table).where(
                     pesanan_table.c.kode_pesanan == success_code,
-                    pesanan_table.c.id_user == int(session["user_id"])
+                    pesanan_table.c.id_user == int(session["user_id"]),
                 )
             ).mappings().first()
 
@@ -1086,11 +1126,13 @@ def checkout():
         alamat_pengiriman = request.form.get(
             "alamat_pengiriman", ""
         ).strip()
+
         metode_pembayaran = request.form.get(
             "metode_pembayaran", ""
         ).strip()
 
         metode_valid = {"transfer_bank", "cod"}
+
         if len(alamat_pengiriman) < 10:
             flash(
                 "Alamat pengiriman wajib diisi dengan lengkap.",
@@ -1099,7 +1141,10 @@ def checkout():
             return redirect(url_for("store.checkout"))
 
         if metode_pembayaran not in metode_valid:
-            flash("Pilih metode pembayaran yang tersedia.", "error")
+            flash(
+                "Pilih metode pembayaran yang tersedia.",
+                "error",
+            )
             return redirect(url_for("store.checkout"))
 
         try:
@@ -1108,10 +1153,10 @@ def checkout():
             pesanan_table = get_store_table("tb_pesanan")
             detail_table = get_store_table("tb_detail_pesanan")
 
-            # Nomor pesanan dibuat unik dan tetap mudah dibaca.
             from datetime import datetime
             import secrets
 
+            # Nomor pesanan dibuat unik.
             kode_pesanan = (
                 "LJ"
                 + datetime.now().strftime("%Y%m%d%H%M%S")
@@ -1121,18 +1166,20 @@ def checkout():
             ongkir = Decimal("0.00")
 
             with db.engine.begin() as connection:
-                # Ambil ulang data varian dari database dan kunci baris
-                # agar stok tidak berubah saat transaksi sedang diproses.
                 fresh_items = []
                 fresh_total = Decimal("0.00")
 
+                # Ambil ulang data varian dari database dan kunci baris
+                # agar stok tidak berubah saat transaksi diproses.
                 for cart_item in cart_items:
                     variant_id = int(cart_item["id_varian"])
                     quantity = int(cart_item["jumlah"])
 
                     variant = connection.execute(
                         select(varian_table)
-                        .where(varian_table.c.id_varian == variant_id)
+                        .where(
+                            varian_table.c.id_varian == variant_id
+                        )
                         .with_for_update()
                     ).mappings().first()
 
@@ -1141,12 +1188,16 @@ def checkout():
                             "Salah satu varian produk tidak ditemukan."
                         )
 
-                    stock = int(variant.get("stok_produk") or 0)
+                    stock = int(
+                        variant.get("stok_produk") or 0
+                    )
+
                     if stock < quantity:
                         raise ValueError(
                             "Stok varian "
                             + str(variant_id)
-                            + " tidak mencukupi. Silakan periksa keranjang."
+                            + " tidak mencukupi. "
+                            "Silakan periksa keranjang."
                         )
 
                     product = connection.execute(
@@ -1158,7 +1209,8 @@ def checkout():
 
                     if not product:
                         raise ValueError(
-                            "Data produk untuk salah satu varian tidak ditemukan."
+                            "Data produk untuk salah satu varian "
+                            "tidak ditemukan."
                         )
 
                     price = Decimal(
@@ -1168,6 +1220,7 @@ def checkout():
                             or 0
                         )
                     )
+
                     if price <= 0:
                         raise ValueError(
                             "Harga salah satu produk tidak valid."
@@ -1180,12 +1233,12 @@ def checkout():
                         "subtotal": price * quantity,
                         "stok": stock,
                     })
+
                     fresh_total += price * quantity
 
                 if metode_pembayaran == "transfer_bank":
                     status_pesanan = "menunggu_pembayaran"
                     status_pembayaran = "menunggu_pembayaran"
-
                 else:
                     status_pesanan = "menunggu_konfirmasi"
                     status_pembayaran = "belum_dibayar"
@@ -1201,17 +1254,18 @@ def checkout():
                     "alamat_pengiriman_snapshot": alamat_pengiriman,
                 }
 
-                # Isi kolom waktu hanya jika memang tersedia pada tabel.
-                from datetime import datetime as _datetime
-                now = _datetime.now()
+                now = datetime.now()
+
                 if "created_at" in pesanan_table.c:
                     order_values["created_at"] = now
+
                 if "updated_at" in pesanan_table.c:
                     order_values["updated_at"] = now
 
                 result = connection.execute(
                     pesanan_table.insert().values(**order_values)
                 )
+
                 order_id = result.inserted_primary_key[0]
 
                 for item in fresh_items:
@@ -1221,8 +1275,10 @@ def checkout():
                         "jumlah_detail_pesanan": item["jumlah"],
                         "harga_satuan": item["harga_satuan"],
                     }
+
                     if "created_at" in detail_table.c:
                         detail_values["created_at"] = now
+
                     if "updated_at" in detail_table.c:
                         detail_values["updated_at"] = now
 
@@ -1230,33 +1286,38 @@ def checkout():
                         detail_table.insert().values(**detail_values)
                     )
 
-                    # Stok dikurangi saat pesanan dibuat agar stok tidak
-                    # terjual melebihi jumlah yang tersedia.
+                    # Stok dikurangi saat pesanan dibuat.
                     connection.execute(
                         varian_table.update()
                         .where(
-                            varian_table.c.id_varian == item["id_varian"]
+                            varian_table.c.id_varian
+                            == item["id_varian"]
                         )
-                        .values(stok_produk=item["stok"] - item["jumlah"])
+                        .values(
+                            stok_produk=item["stok"] - item["jumlah"]
+                        )
                     )
 
             session["cart"] = {}
             session.modified = True
+
             return redirect(
                 url_for("store.checkout", pesanan=kode_pesanan)
             )
 
         except Exception as error:
             import traceback
-            print("\n========== ERROR CHECKOUT LITTLEJOY ==========")
+
+            print("\n========== ERROR CHECKOUT ==========")
             traceback.print_exc()
             print("Detail error:", repr(error))
-            print("==============================================\n")
+            print("====================================\n")
 
             flash(
                 f"Pesanan gagal disimpan: {error}",
                 "error",
             )
+
             return redirect(url_for("store.checkout"))
 
     return render_template(
@@ -1265,7 +1326,8 @@ def checkout():
         total=total,
         order_success=order_success,
     )
-    # =========================================
+
+# =========================================
 # WISHLIST
 # =========================================
 
@@ -1273,19 +1335,17 @@ def checkout():
 def wishlist():
     """Menampilkan daftar wishlist pelanggan."""
 
-    # Pastikan pelanggan sudah login.
     if not session.get("user_id"):
         flash(
             "Silakan login terlebih dahulu untuk melihat wishlist.",
-            "info"
+            "info",
         )
         return redirect(url_for("auth.login"))
 
-    # Pastikan hanya pelanggan yang dapat mengakses wishlist.
     if session.get("user_role") != "pelanggan":
         flash(
             "Wishlist hanya tersedia untuk pelanggan.",
-            "error"
+            "error",
         )
         return redirect(url_for("store.home"))
 
@@ -1301,13 +1361,13 @@ def wishlist():
         query = (
             select(
                 wishlist_table,
-                produk_table
+                produk_table,
             )
             .select_from(
                 wishlist_table.join(
                     produk_table,
                     wishlist_table.c.id_produk
-                    == produk_table.c.id_produk
+                    == produk_table.c.id_produk,
                 )
             )
             .where(
@@ -1328,7 +1388,7 @@ def wishlist():
             images = get_product_images(
                 connection,
                 gambar_table,
-                item["id_produk"]
+                item["id_produk"],
             )
 
             item["gambar_toko"] = (
@@ -1339,52 +1399,52 @@ def wishlist():
 
     return render_template(
         "store/wishlist.html",
-        wishlist_items=wishlist_items
+        wishlist_items=wishlist_items,
     )
-   
+
+
 # =========================================
 # TAMBAH PRODUK KE WISHLIST
 # =========================================
 
 @store_bp.route(
     "/wishlist/tambah/<int:id_produk>",
-    methods=["POST"]
+    methods=["POST"],
 )
 def add_to_wishlist(id_produk):
     """Simpan produk ke wishlist pelanggan."""
 
+    from flask import jsonify
+
     is_ajax = (
-        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        request.headers.get("X-Requested-With")
+        == "XMLHttpRequest"
     )
 
-    # Pastikan pelanggan sudah login.
     if not session.get("user_id"):
         if is_ajax:
-            from flask import jsonify
             return jsonify({
                 "success": False,
                 "message": "Silakan login terlebih dahulu.",
-                "redirect_url": url_for("auth.login")
+                "redirect_url": url_for("auth.login"),
             }), 401
 
         flash(
             "Silakan login terlebih dahulu untuk menyimpan wishlist.",
-            "info"
+            "info",
         )
         return redirect(url_for("auth.login"))
 
-    # Wishlist hanya untuk pelanggan.
     if session.get("user_role") != "pelanggan":
         if is_ajax:
-            from flask import jsonify
             return jsonify({
                 "success": False,
-                "message": "Wishlist hanya tersedia untuk pelanggan."
+                "message": "Wishlist hanya tersedia untuk pelanggan.",
             }), 403
 
         flash(
             "Wishlist hanya tersedia untuk pelanggan.",
-            "error"
+            "error",
         )
         return redirect(url_for("store.home"))
 
@@ -1393,14 +1453,12 @@ def add_to_wishlist(id_produk):
     wishlist_table = get_store_table("tb_wishlist")
     produk_table = get_store_table("tb_produk")
 
-    # Nilai awal agar variabel tersedia.
     slug_produk = str(id_produk)
     pesan = "Produk berhasil ditambahkan ke wishlist."
 
     try:
         with db.engine.begin() as connection:
 
-            # Pastikan produk tersedia.
             product = connection.execute(
                 select(produk_table).where(
                     produk_table.c.id_produk == id_produk
@@ -1409,39 +1467,36 @@ def add_to_wishlist(id_produk):
 
             if not product:
                 if is_ajax:
-                    from flask import jsonify
                     return jsonify({
                         "success": False,
-                        "message": "Produk tidak ditemukan."
+                        "message": "Produk tidak ditemukan.",
                     }), 404
 
                 flash("Produk tidak ditemukan.", "error")
                 return redirect(url_for("store.home"))
 
-            # Gunakan slug produk jika tersedia.
             slug_produk = (
                 product.get("slug_produk") or str(id_produk)
             )
 
-            # Periksa apakah produk sudah ada di wishlist.
             existing_item = connection.execute(
                 select(wishlist_table).where(
                     wishlist_table.c.id_user == user_id,
-                    wishlist_table.c.id_produk == id_produk
+                    wishlist_table.c.id_produk == id_produk,
                 )
             ).mappings().first()
 
             if existing_item:
                 pesan = "Produk ini sudah ada di wishlist."
+
             else:
                 from datetime import datetime
 
                 wishlist_values = {
                     "id_user": user_id,
-                    "id_produk": id_produk
+                    "id_produk": id_produk,
                 }
 
-                # Isi created_at jika kolom tersedia.
                 if "created_at" in wishlist_table.c:
                     wishlist_values["created_at"] = datetime.now()
 
@@ -1458,48 +1513,51 @@ def add_to_wishlist(id_produk):
         print("Error tambah wishlist:", repr(error))
 
         if is_ajax:
-            from flask import jsonify
             return jsonify({
                 "success": False,
-                "message": "Produk gagal ditambahkan ke wishlist."
+                "message": "Produk gagal ditambahkan ke wishlist.",
             }), 500
 
         flash(
             "Produk gagal ditambahkan ke wishlist.",
-            "error"
+            "error",
         )
+
         return redirect(
             url_for(
                 "store.product_detail",
-                slug=slug_produk
+                slug=slug_produk,
             )
         )
 
-    # Respons AJAX: halaman tidak perlu dimuat ulang.
     if is_ajax:
-        from flask import jsonify
-
         return jsonify({
             "success": True,
             "message": pesan,
-            "is_in_wishlist": True
+            "is_in_wishlist": True,
         })
 
-    # Respons form biasa.
-    flash(pesan, "success" if "berhasil ditambahkan" in pesan else "info")
+    flash(
+        pesan,
+        "success" if "berhasil ditambahkan" in pesan else "info",
+    )
 
     return redirect(
         url_for(
             "store.product_detail",
-            slug=slug_produk
+            slug=slug_produk,
         )
     )
+
 
 # =========================================
 # HAPUS PRODUK DARI WISHLIST
 # =========================================
 
-@store_bp.route("/wishlist/hapus/<int:id_produk>", methods=["POST"])
+@store_bp.route(
+    "/wishlist/hapus/<int:id_produk>",
+    methods=["POST"],
+)
 def remove_from_wishlist(id_produk):
     """Hapus produk dari wishlist pelanggan."""
 
@@ -1508,7 +1566,10 @@ def remove_from_wishlist(id_produk):
         return redirect(url_for("auth.login"))
 
     if session.get("user_role") != "pelanggan":
-        flash("Wishlist hanya tersedia untuk pelanggan.", "error")
+        flash(
+            "Wishlist hanya tersedia untuk pelanggan.",
+            "error",
+        )
         return redirect(url_for("store.home"))
 
     wishlist_table = get_store_table("tb_wishlist")
@@ -1519,23 +1580,36 @@ def remove_from_wishlist(id_produk):
             result = connection.execute(
                 wishlist_table.delete().where(
                     wishlist_table.c.id_user == user_id,
-                    wishlist_table.c.id_produk == id_produk
+                    wishlist_table.c.id_produk == id_produk,
                 )
             )
+
             deleted = result.rowcount
 
         if deleted:
-            flash("Produk berhasil dihapus dari wishlist.", "success")
+            flash(
+                "Produk berhasil dihapus dari wishlist.",
+                "success",
+            )
         else:
-            flash("Produk tidak ditemukan di wishlist.", "info")
+            flash(
+                "Produk tidak ditemukan di wishlist.",
+                "info",
+            )
 
     except Exception as error:
         import traceback
+
         traceback.print_exc()
         print("Error hapus wishlist:", repr(error))
-        flash("Gagal menghapus produk dari wishlist.", "error")
+
+        flash(
+            "Gagal menghapus produk dari wishlist.",
+            "error",
+        )
 
     return redirect(url_for("store.wishlist"))
+
 
 # =========================================
 # PROFIL PELANGGAN
@@ -1545,21 +1619,19 @@ def remove_from_wishlist(id_produk):
 def customer_profile():
     """Menampilkan dan memperbarui profil pelanggan."""
 
-    # Pastikan pengguna sudah login.
     if not session.get("user_id"):
         flash("Silakan login terlebih dahulu.", "info")
         return redirect(
             url_for(
                 "auth.login",
-                next=url_for("store.customer_profile")
+                next=url_for("store.customer_profile"),
             )
         )
 
-    # Profil ini hanya untuk pelanggan.
     if session.get("user_role") != "pelanggan":
         flash(
             "Halaman profil ini hanya tersedia untuk pelanggan.",
-            "error"
+            "error",
         )
         return redirect(url_for("store.home"))
 
@@ -1568,19 +1640,34 @@ def customer_profile():
 
     try:
         if request.method == "POST":
-            nama_user = request.form.get("nama_user", "").strip()
-            email_user = request.form.get("email_user", "").strip()
-            no_telepon = request.form.get("no_telepon", "").strip()
-            alamat_user = request.form.get("alamat_user", "").strip()
+            nama_user = request.form.get(
+                "nama_user", ""
+            ).strip()
 
-            # Validasi data wajib.
+            email_user = request.form.get(
+                "email_user", ""
+            ).strip()
+
+            no_telepon = request.form.get(
+                "no_telepon", ""
+            ).strip()
+
+            alamat_user = request.form.get(
+                "alamat_user", ""
+            ).strip()
+
             if not nama_user:
                 flash("Nama wajib diisi.", "error")
+
             elif not email_user or "@" not in email_user:
-                flash("Masukkan alamat email yang valid.", "error")
+                flash(
+                    "Masukkan alamat email yang valid.",
+                    "error",
+                )
+
             else:
                 with db.engine.begin() as connection:
-                    # Pastikan akun yang diubah memang milik pengguna login.
+
                     current_user = connection.execute(
                         select(user_table).where(
                             user_table.c.id_user == user_id
@@ -1588,22 +1675,25 @@ def customer_profile():
                     ).mappings().first()
 
                     if not current_user:
-                        flash("Data pelanggan tidak ditemukan.", "error")
+                        flash(
+                            "Data pelanggan tidak ditemukan.",
+                            "error",
+                        )
                         return redirect(url_for("auth.login"))
 
-                    # Cegah penggunaan email milik akun lain.
                     duplicate_email = connection.execute(
                         select(user_table.c.id_user).where(
                             user_table.c.email_user == email_user,
-                            user_table.c.id_user != user_id
+                            user_table.c.id_user != user_id,
                         )
                     ).first()
 
                     if duplicate_email:
                         flash(
                             "Email sudah digunakan akun lain.",
-                            "error"
+                            "error",
                         )
+
                     else:
                         profile_values = {
                             "nama_user": nama_user,
@@ -1612,26 +1702,30 @@ def customer_profile():
                             "alamat_user": alamat_user or None,
                         }
 
-                        # Perbarui waktu jika kolom tersedia.
                         if "updated_at" in user_table.c:
                             from datetime import datetime
                             profile_values["updated_at"] = datetime.now()
+
                         elif "update_at" in user_table.c:
                             from datetime import datetime
                             profile_values["update_at"] = datetime.now()
 
                         connection.execute(
                             user_table.update()
-                            .where(user_table.c.id_user == user_id)
+                            .where(
+                                user_table.c.id_user == user_id
+                            )
                             .values(**profile_values)
                         )
 
                         flash(
                             "Profil berhasil diperbarui.",
-                            "success"
+                            "success",
                         )
 
-                return redirect(url_for("store.customer_profile"))
+                return redirect(
+                    url_for("store.customer_profile")
+                )
 
         # Ambil data terbaru untuk ditampilkan.
         with db.engine.connect() as connection:
@@ -1642,21 +1736,30 @@ def customer_profile():
             ).mappings().first()
 
         if not user:
-            flash("Data pelanggan tidak ditemukan.", "error")
+            flash(
+                "Data pelanggan tidak ditemukan.",
+                "error",
+            )
             return redirect(url_for("store.home"))
 
         return render_template(
             "store/customer_profile.html",
-            customer=dict(user)
+            customer=dict(user),
         )
 
     except Exception as error:
         import traceback
+
         traceback.print_exc()
         print("Error profil pelanggan:", repr(error))
 
-        flash("Terjadi kesalahan saat memproses profil.", "error")
+        flash(
+            "Terjadi kesalahan saat memproses profil.",
+            "error",
+        )
+
         return redirect(url_for("store.home"))
+
 
 # =========================================
 # RIWAYAT PESANAN PELANGGAN
@@ -1666,21 +1769,19 @@ def customer_profile():
 def order_history():
     """Menampilkan riwayat pesanan pelanggan yang login."""
 
-    # Pastikan pengguna sudah login.
     if not session.get("user_id"):
         flash("Silakan login terlebih dahulu.", "info")
         return redirect(
             url_for(
                 "auth.login",
-                next=url_for("store.order_history")
+                next=url_for("store.order_history"),
             )
         )
 
-    # Riwayat pesanan hanya untuk pelanggan.
     if session.get("user_role") != "pelanggan":
         flash(
             "Riwayat pesanan hanya tersedia untuk pelanggan.",
-            "error"
+            "error",
         )
         return redirect(url_for("store.home"))
 
@@ -1689,24 +1790,44 @@ def order_history():
 
     try:
         with db.engine.connect() as connection:
+
+            # Gunakan tanggal_pesanan jika tersedia.
+            # Jika tidak, gunakan created_at atau ID pesanan.
+            if "tanggal_pesanan" in pesanan_table.c:
+                order_column = pesanan_table.c.tanggal_pesanan
+
+            elif "created_at" in pesanan_table.c:
+                order_column = pesanan_table.c.created_at
+
+            else:
+                order_column = pesanan_table.c.id_pesanan
+
             orders = connection.execute(
                 select(pesanan_table)
-                .where(pesanan_table.c.id_user == user_id)
-                .order_by(pesanan_table.c.tanggal_pesanan.desc())
+                .where(
+                    pesanan_table.c.id_user == user_id
+                )
+                .order_by(order_column.desc())
             ).mappings().all()
 
         return render_template(
             "store/order_history.html",
-            orders=[dict(order) for order in orders]
+            orders=[dict(order) for order in orders],
         )
 
     except Exception as error:
         import traceback
+
         traceback.print_exc()
         print("Error riwayat pesanan:", repr(error))
 
-        flash("Gagal memuat riwayat pesanan.", "error")
+        flash(
+            "Gagal memuat riwayat pesanan.",
+            "error",
+        )
+
         return redirect(url_for("store.home"))
+
 
 # =========================================
 # DETAIL PESANAN PELANGGAN
@@ -1723,13 +1844,16 @@ def order_detail(id_pesanan):
                 "auth.login",
                 next=url_for(
                     "store.order_detail",
-                    id_pesanan=id_pesanan
-                )
+                    id_pesanan=id_pesanan,
+                ),
             )
         )
 
     if session.get("user_role") != "pelanggan":
-        flash("Detail pesanan hanya tersedia untuk pelanggan.", "error")
+        flash(
+            "Detail pesanan hanya tersedia untuk pelanggan.",
+            "error",
+        )
         return redirect(url_for("store.home"))
 
     user_id = int(session["user_id"])
@@ -1738,75 +1862,109 @@ def order_detail(id_pesanan):
     detail_table = get_store_table("tb_detail_pesanan")
     varian_table = get_store_table("tb_varian_produk")
     produk_table = get_store_table("tb_produk")
+    gambar_table = get_store_table("tb_gambar_produk")
 
     try:
         with db.engine.connect() as connection:
+
             # Pastikan pesanan benar-benar milik pelanggan yang login.
             order = connection.execute(
                 select(pesanan_table).where(
                     pesanan_table.c.id_pesanan == id_pesanan,
-                    pesanan_table.c.id_user == user_id
+                    pesanan_table.c.id_user == user_id,
                 )
             ).mappings().first()
 
             if not order:
                 abort(404)
 
-            # Ambil detail produk dan varian dalam pesanan.
             query = (
-                select(detail_table, varian_table, produk_table)
+                select(
+                    detail_table,
+                    varian_table,
+                    produk_table,
+                )
                 .select_from(
                     detail_table
                     .join(
                         varian_table,
                         detail_table.c.id_varian
-                        == varian_table.c.id_varian
+                        == varian_table.c.id_varian,
                     )
                     .join(
                         produk_table,
                         varian_table.c.id_produk
-                        == produk_table.c.id_produk
+                        == produk_table.c.id_produk,
                     )
                 )
                 .where(
                     detail_table.c.id_pesanan == id_pesanan
                 )
-                .order_by(detail_table.c.id_detail_pesanan.asc())
+                .order_by(
+                    detail_table.c.id_detail_pesanan.asc()
+                )
             )
 
-            rows = connection.execute(query).mappings().all()
+            rows = connection.execute(
+                query
+            ).mappings().all()
 
-        items = []
+            items = []
 
-        for row in rows:
-            item = dict(row)
+            for row in rows:
+                item = dict(row)
 
-            jumlah = int(item.get("jumlah_detail_pesanan") or 0)
-            harga = Decimal(str(item.get("harga_satuan") or 0))
-
-            item["subtotal"] = jumlah * harga
-            item["nama_produk"] = item.get("nama_produk") or "Produk"
-            item["label_varian"] = " / ".join(
-                str(value)
-                for value in (
-                    item.get("ukuran_produk"),
-                    item.get("warna_produk"),
+                jumlah = int(
+                    item.get("jumlah_detail_pesanan") or 0
                 )
-                if value
-            ) or "Varian standar"
 
-            items.append(item)
+                harga = Decimal(
+                    str(item.get("harga_satuan") or 0)
+                )
+
+                item["subtotal"] = jumlah * harga
+
+                item["nama_produk"] = (
+                    item.get("nama_produk") or "Produk"
+                )
+
+                item["label_varian"] = " / ".join(
+                    str(value)
+                    for value in (
+                        item.get("ukuran_produk"),
+                        item.get("warna_produk"),
+                    )
+                    if value
+                ) or "Varian standar"
+
+                # Ambil gambar produk.
+                images = get_product_images(
+                    connection,
+                    gambar_table,
+                    item["id_produk"],
+                )
+
+                item["gambar_toko"] = (
+                    images[0] if images else None
+                )
+
+                items.append(item)
 
         return render_template(
             "store/order_detail.html",
             order=dict(order),
-            items=items
+            items=items,
         )
 
     except Exception as error:
         import traceback
+
         traceback.print_exc()
         print("Error detail pesanan:", repr(error))
 
-        flash("Gagal memuat detail pesanan.", "error")
+        flash(
+            "Gagal memuat detail pesanan.",
+            "error",
+        )
+
         return redirect(url_for("store.order_history"))

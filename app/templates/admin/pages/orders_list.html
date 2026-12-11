@@ -1,0 +1,354 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Manajemen Pesanan | CENDEKIA Store{% endblock %}
+
+{% block breadcrumb %}Manajemen Pesanan{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">MANAJEMEN TOKO</span>
+        <h2>Manajemen Pesanan</h2>
+        <p>
+            Kelola pesanan pelanggan, pantau pembayaran,
+            dan proses pengiriman produk.
+        </p>
+    </div>
+</div>
+
+
+<!-- RINGKASAN PESANAN -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="content-card p-3 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon stat-peach">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="stat-info">
+                    <small>Total Pesanan</small>
+                    <h3 class="mb-0">{{ total }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="content-card p-3 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon stat-pink">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="stat-info">
+                    <small>Halaman Saat Ini</small>
+                    <h3 class="mb-0">{{ page }} / {{ total_pages if total_pages > 0 else 1 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="content-card p-3 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="stat-icon stat-cream">
+                    <i class="bi bi-search"></i>
+                </div>
+                <div class="stat-info">
+                    <small>Hasil Pencarian</small>
+                    <h3 class="mb-0">{{ total }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- TABEL PESANAN -->
+<div class="content-card">
+
+    <div class="content-card-header">
+        <div>
+            <h5 class="mb-1">Daftar Pesanan</h5>
+            <p class="text-muted mb-0">
+                Informasi seluruh transaksi pelanggan.
+            </p>
+        </div>
+    </div>
+
+
+    <!-- PENCARIAN -->
+    <div class="p-3 border-bottom">
+
+        <form
+            method="GET"
+            action="{{ url_for('admin.orders_list') }}"
+            class="d-flex flex-wrap gap-2"
+        >
+
+            <div class="flex-grow-1" style="max-width: 420px;">
+                <input
+                    type="search"
+                    name="q"
+                    class="form-control"
+                    placeholder="Cari kode pesanan atau nama pelanggan..."
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search me-1"></i>
+                Cari
+            </button>
+
+            {% if search_query %}
+                <a
+                    href="{{ url_for('admin.orders_list') }}"
+                    class="btn btn-primary-soft"
+                >
+                    <i class="bi bi-x-circle me-1"></i>
+                    Reset
+                </a>
+            {% endif %}
+
+        </form>
+
+    </div>
+
+
+    <!-- TABEL -->
+    <div class="table-responsive">
+
+        <table class="table admin-table align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Kode Pesanan</th>
+                    <th>Pelanggan</th>
+                    <th>Tanggal</th>
+                    <th>Total Harga</th>
+                    <th>Pembayaran</th>
+                    <th>Status Pesanan</th>
+                    <th class="text-center">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for order in orders %}
+
+                    <tr>
+
+                        <td>
+                            {{ (page - 1) * per_page + loop.index }}
+                        </td>
+
+                        <td>
+                            <strong class="text-nowrap">
+                                {{ order.kode_pesanan }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <div class="fw-semibold">
+                                {{ order.nama_pelanggan or 'Pelanggan' }}
+                            </div>
+                            <small class="text-muted">
+                                {{ order.email_pelanggan or '-' }}
+                            </small>
+                        </td>
+
+                        <td class="text-nowrap">
+                            {% if order.tanggal_pesanan %}
+                                {{ order.tanggal_pesanan.strftime('%d-%m-%Y') if order.tanggal_pesanan.strftime is defined else order.tanggal_pesanan }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td class="text-nowrap fw-semibold">
+                            Rp {{ "{:,.0f}".format(order.total_harga or 0).replace(",", ".") }}
+                        </td>
+
+                        <td>
+                            {% set payment = order.status_pembayaran or 'menunggu' %}
+
+                            {% if payment == 'berhasil' %}
+                                <span class="status-pill">
+                                    Berhasil
+                                </span>
+                            {% elif payment == 'gagal' %}
+                                <span class="badge bg-danger-subtle text-danger">
+                                    Gagal
+                                </span>
+                            {% elif payment == 'dibatalkan' %}
+                                <span class="badge bg-secondary-subtle text-secondary">
+                                    Dibatalkan
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">
+                                    Menunggu
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% set status = order.status_pesanan or 'menunggu_pembayaran' %}
+
+                            {% if status == 'selesai' %}
+                                <span class="status-pill">
+                                    Selesai
+                                </span>
+
+                            {% elif status == 'dikirim' %}
+                                <span class="badge bg-info-subtle text-info-emphasis">
+                                    Dikirim
+                                </span>
+
+                            {% elif status == 'diproses' %}
+                                <span class="badge bg-primary-subtle text-primary">
+                                    Diproses
+                                </span>
+
+                            {% elif status == 'dibatalkan' %}
+                                <span class="badge bg-danger-subtle text-danger">
+                                    Dibatalkan
+                                </span>
+
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">
+                                    Menunggu Pembayaran
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+
+                            <a
+                                href="{{ url_for('admin.order_detail', order_id=order.id_pesanan) }}"
+                                class="btn btn-sm btn-primary-soft"
+                                title="Lihat Detail Pesanan"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Detail
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+
+                            <div class="mb-3">
+                                <i
+                                    class="bi bi-receipt-cutoff"
+                                    style="font-size: 42px; color: #91A596;"
+                                ></i>
+                            </div>
+
+                            <h6 class="fw-bold">
+                                {% if search_query %}
+                                    Pesanan Tidak Ditemukan
+                                {% else %}
+                                    Belum Ada Pesanan
+                                {% endif %}
+                            </h6>
+
+                            <p class="text-muted mb-0">
+                                {% if search_query %}
+                                    Tidak ada pesanan yang cocok dengan pencarian lu.
+                                {% else %}
+                                    Pesanan pelanggan akan muncul di halaman ini.
+                                {% endif %}
+                            </p>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+    {% if total_pages > 1 %}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 border-top">
+
+            <small class="text-muted">
+                Menampilkan
+                {{ (page - 1) * per_page + 1 }}
+                -
+                {{ (page - 1) * per_page + (orders|length) }}
+                dari {{ total }} pesanan
+            </small>
+
+            <nav aria-label="Navigasi halaman pesanan">
+
+                <ul class="pagination pagination-sm mb-0">
+
+                    <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                        <a
+                            class="page-link"
+                            href="{{ url_for('admin.orders_list', page=page-1, q=search_query) }}"
+                        >
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    {% for page_number in range(1, total_pages + 1) %}
+
+                        {% if page_number == 1
+                            or page_number == total_pages
+                            or (page_number >= page - 2 and page_number <= page + 2) %}
+
+                            <li class="page-item {% if page_number == page %}active{% endif %}">
+                                <a
+                                    class="page-link"
+                                    href="{{ url_for('admin.orders_list', page=page_number, q=search_query) }}"
+                                >
+                                    {{ page_number }}
+                                </a>
+                            </li>
+
+                        {% elif page_number == page - 3 or page_number == page + 3 %}
+
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                    <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                        <a
+                            class="page-link"
+                            href="{{ url_for('admin.orders_list', page=page+1, q=search_query) }}"
+                        >
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
